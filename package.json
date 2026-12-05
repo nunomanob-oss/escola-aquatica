@@ -17,6 +17,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/reset-db.ts",
     "db:demo": "tsx scripts/demo-data.ts",
+    "db:approve": "tsx scripts/approve-user.ts",
     "typecheck": "tsc --noEmit",
     "db:down": "docker compose down"
   },

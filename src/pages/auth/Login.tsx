@@ -21,7 +21,14 @@ export default function Login() {
     const { error: signInError } = await signIn.email({ email, password })
     setLoading(false)
     if (signInError) {
-      setError(signInError.message || 'Email ou palavra-passe inválidos')
+      const pending =
+        signInError.code === 'ACCOUNT_PENDING_APPROVAL' ||
+        /aguarda aprovação/i.test(signInError.message || '')
+      setError(
+        pending
+          ? 'A tua conta aguarda aprovação de um administrador.'
+          : signInError.message || 'Email ou palavra-passe inválidos',
+      )
       return
     }
     await navigate({ to: '/niveis' })

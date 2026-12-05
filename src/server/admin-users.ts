@@ -1,0 +1,95 @@
+import { createServerFn } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
+import { asc, eq } from 'drizzle-orm'
+import { z } from 'zod'
+
+const server = () =>
+  Promise.all([import('@/db'), import('@/lib/auth')]).then(([d, a]) => ({
+    db: d.db,
+    schema: d.schema,
+    auth: a.auth,
+  }))
+
+async function requireAdmin() {
+  const { auth } = await server()
+  const session = await auth.api.getSession({ headers: getRequest().headers })
+  if (!session) throw new Error('Não autenticado')
+  const user = session.user as { id: string; role?: string; approved?: boolean }
+  if (user.approved === false) throw new Error('Conta pendente de aprovação')
+  if (user.role !== 'admin') throw new Error('Sem permissão de administrador')
+  return user
+}
+
+export type AdminUserRow = {
+  id: string
+  name: string
+  email: string
+  role: string
+  approved: boolean
+  createdAt: string
+}
+
+export const listAdminUsers = createServerFn({ method: 'GET' }).handler(async () => {
+  await requireAdmin()
+  const { db, schema } = await server()
+  const rows = await db
+    .select({
+      id: schema.user.id,
+      name: schema.user.name,
+      email: schema.user.email,
+      role: schema.user.role,
+      approved: schema.user.approved,
+      createdAt: schema.user.createdAt,
+    })
+    .from(schema.user)
+    .orderBy(asc(schema.user.approved), asc(schema.user.createdAt))
+
+  return rows.map(
+    (row): AdminUserRow => ({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      approved: row.approved,
+      createdAt: row.createdAt.toISOString(),
+    }),
+  )
+})
+
+const setApprovedInput = z.object({
+  userId: z.string().min(1),
+  approved: z.boolean(),
+})
+
+export const setUserApproved = createServerFn({ method: 'POST' })
+  .validator(setApprovedInput)
+  .handler(async ({ data }) => {
+    const admin = await requireAdmin()
+    if (data.userId === admin.id && data.approved === false) {
+      throw new Error('Não podes revogar o acesso da tua própria conta')
+    }
+
+    const { db, schema } = await server()
+    const [existing] = await db
+      .select({ id: schema.user.id, email: schema.user.email })
+      .from(schema.user)
+      .where(eq(schema.user.id, data.userId))
+      .limit(1)
+
+    if (!existing) throw new Error('Utilizador não encontrado')
+
+    await db
+      .update(schema.user)
+      .set({ approved: data.approved, updatedAt: new Date() })
+      .where(eq(schema.user.id, data.userId))
+
+    if (!data.approved) {
+      await db.delete(schema.session).where(eq(schema.session.userId, data.userId))
+    }
+
+    return {
+      id: existing.id,
+      email: existing.email,
+      approved: data.approved,
+    }
+  })

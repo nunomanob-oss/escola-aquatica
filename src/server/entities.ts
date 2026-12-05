@@ -47,6 +47,9 @@ async function currentUser() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
   if (!session) throw new Error('Não autenticado')
+  if ((session.user as { approved?: boolean }).approved === false) {
+    throw new Error('Conta pendente de aprovação')
+  }
   return session.user
 }
 

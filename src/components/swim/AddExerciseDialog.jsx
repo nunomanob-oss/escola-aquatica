@@ -18,9 +18,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { levelSelectItems, toSelectItems } from "./selectLabels";
 
 const ALL_LEVEL = "ALL";
 const NEW_SUB = "__new";
+const NONE_SUB = "__none";
 
 const PERIODS = [
   { value: "SEPT_JAN", label: "Dar de setembro a janeiro" },
@@ -36,17 +38,26 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
   const [levelId, setLevelId] = useState(ALL_LEVEL);
   const [content, setContent] = useState(contents[0] || "");
   const [subcategories, setSubcategories] = useState([]);
-  const [subcategory, setSubcategory] = useState("");
+  const [subcategory, setSubcategory] = useState(NONE_SUB);
   const [newSubcategory, setNewSubcategory] = useState("");
   const [title, setTitle] = useState("");
   const [periodType, setPeriodType] = useState("FULL_YEAR");
   const [saving, setSaving] = useState(false);
 
+  const levelItems = levelSelectItems(levels, { includeAll: true, allValue: ALL_LEVEL });
+  const contentItems = toSelectItems(contents);
+  const periodItems = toSelectItems(PERIODS);
+  const subcategoryItems = [
+    { value: NONE_SUB, label: "Sem subcategoria" },
+    ...toSelectItems(subcategories),
+    { value: NEW_SUB, label: "Nova subcategoria…" },
+  ];
+
   useEffect(() => {
     if (!open) return;
     setLevelId(ALL_LEVEL);
     setContent(contents[0] || "");
-    setSubcategory("");
+    setSubcategory(NONE_SUB);
     setNewSubcategory("");
     setTitle("");
     setPeriodType("FULL_YEAR");
@@ -74,7 +85,12 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
     const exercise = await entities.Exercise.create({
       level_id: levelId,
       content,
-      subcategory: (subcategory === NEW_SUB ? newSubcategory.trim() : subcategory) || undefined,
+      subcategory:
+        subcategory === NEW_SUB
+          ? newSubcategory.trim() || undefined
+          : subcategory === NONE_SUB
+            ? undefined
+            : subcategory || undefined,
       title: title.trim(),
       period_type: periodType,
       period_label: period ? period.label : undefined,
@@ -99,16 +115,14 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-[#d8f0da]">Turma</Label>
-            <Select value={levelId} onValueChange={setLevelId}>
-              <SelectTrigger className={fieldStyles}>
-                <SelectValue />
+            <Select items={levelItems} value={levelId} onValueChange={setLevelId}>
+              <SelectTrigger className={`${fieldStyles} w-full`}>
+                <SelectValue placeholder="Escolhe a turma" />
               </SelectTrigger>
               <SelectContent className={menuStyles}>
-                <SelectItem value={ALL_LEVEL}>Todas as turmas (exemplo)</SelectItem>
-                {levels.map((l) => (
-                  <SelectItem key={l.code} value={l.code}>
-                    {l.code}
-                    {l.name ? ` · ${l.name}` : ""}
+                {levelItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -118,20 +132,21 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
           <div className="space-y-1.5">
             <Label className="text-[#d8f0da]">Conteúdo</Label>
             <Select
+              items={contentItems}
               value={content}
               onValueChange={(value) => {
                 setContent(value);
-                setSubcategory("");
+                setSubcategory(NONE_SUB);
                 setNewSubcategory("");
               }}
             >
-              <SelectTrigger className={fieldStyles}>
-                <SelectValue />
+              <SelectTrigger className={`${fieldStyles} w-full`}>
+                <SelectValue placeholder="Escolhe o conteúdo" />
               </SelectTrigger>
               <SelectContent className={menuStyles}>
-                {contents.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
+                {contentItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -140,17 +155,16 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
 
           <div className="space-y-1.5">
             <Label className="text-[#d8f0da]">Subcategoria</Label>
-            <Select value={subcategory} onValueChange={setSubcategory}>
-              <SelectTrigger className={fieldStyles}>
+            <Select items={subcategoryItems} value={subcategory} onValueChange={setSubcategory}>
+              <SelectTrigger className={`${fieldStyles} w-full`}>
                 <SelectValue placeholder="Sem subcategoria" />
               </SelectTrigger>
               <SelectContent className={menuStyles}>
-                {subcategories.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                {subcategoryItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
-                <SelectItem value={NEW_SUB}>Nova subcategoria…</SelectItem>
               </SelectContent>
             </Select>
             {subcategory === NEW_SUB && (
@@ -176,14 +190,14 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
 
           <div className="space-y-1.5">
             <Label className="text-[#d8f0da]">Época</Label>
-            <Select value={periodType} onValueChange={setPeriodType}>
-              <SelectTrigger className={fieldStyles}>
-                <SelectValue />
+            <Select items={periodItems} value={periodType} onValueChange={setPeriodType}>
+              <SelectTrigger className={`${fieldStyles} w-full`}>
+                <SelectValue placeholder="Escolhe a época" />
               </SelectTrigger>
               <SelectContent className={menuStyles}>
-                {PERIODS.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    {p.label}
+                {periodItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectContent>

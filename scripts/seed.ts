@@ -69,6 +69,10 @@ async function seedUsers() {
       .where(eq(schema.user.email, demo.email))
       .limit(1)
     if (existing) {
+      await db
+        .update(schema.user)
+        .set({ approved: true, role: demo.role, updatedAt: new Date() })
+        .where(eq(schema.user.id, existing.id))
       skipped += 1
       continue
     }
@@ -79,6 +83,7 @@ async function seedUsers() {
       email: demo.email,
       emailVerified: true,
       role: demo.role,
+      approved: true,
     })
     await db.insert(schema.account).values({
       id: randomUUID(),

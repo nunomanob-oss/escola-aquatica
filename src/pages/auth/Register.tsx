@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { UserPlus, Loader2 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { UserPlus, Loader2, Clock } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,13 +8,13 @@ import { Label } from '@/components/ui/label'
 import { signUp } from '@/lib/auth-client'
 
 export default function Register() {
-  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [pendingApproval, setPendingApproval] = useState(false)
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -30,14 +30,35 @@ export default function Register() {
       setError(signUpError.message || 'Não foi possível criar a conta')
       return
     }
-    await navigate({ to: '/niveis' })
+    setPendingApproval(true)
+  }
+
+  if (pendingApproval) {
+    return (
+      <AuthLayout
+        icon={Clock}
+        title="Conta criada"
+        subtitle="Aguarda a aprovação de um administrador"
+        footer={
+          <Link to="/login" className="font-medium text-[#2fe06b] hover:underline">
+            Voltar para entrar
+          </Link>
+        }
+      >
+        <p className="text-center text-sm text-[#d8f0da]">{`${email}`}</p>
+        <p className="mt-3 text-center text-sm">
+          A tua conta foi criada, mas ainda não podes entrar. Um administrador tem de a aprovar
+          antes de poderes usar a aplicação.
+        </p>
+      </AuthLayout>
+    )
   }
 
   return (
     <AuthLayout
       icon={UserPlus}
       title="Cria a tua conta"
-      subtitle="Regista-te para começar"
+      subtitle="O acesso só fica ativo depois da aprovação"
       footer={
         <>
           Já tens conta?{' '}

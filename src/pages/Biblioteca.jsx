@@ -118,8 +118,8 @@ export default function Biblioteca() {
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 shrink-0">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Biblioteca de Exercícios
             </h1>
@@ -128,21 +128,22 @@ export default function Biblioteca() {
               desenvolver com os alunos
             </p>
           </div>
-          <Button
-            onClick={() => setAddOpen(true)}
-            className="w-full sm:w-auto bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            Adicionar exercício
-          </Button>
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end lg:max-w-2xl">
+            <ExerciseFilters
+              filters={filters}
+              onChange={setFilters}
+              onClear={() => setFilters(EMPTY_FILTERS)}
+            />
+            <Button
+              onClick={() => setAddOpen(true)}
+              className="h-8 w-full shrink-0 bg-[#2fe06b] font-semibold text-[#062b16] hover:bg-[#2fe06b]/90 sm:w-auto"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              Adicionar exercício
+            </Button>
+          </div>
         </div>
       </header>
-
-      <ExerciseFilters
-        filters={filters}
-        onChange={setFilters}
-        onClear={() => setFilters(EMPTY_FILTERS)}
-      />
 
       {loading ? (
         <div className="flex justify-center py-20">
