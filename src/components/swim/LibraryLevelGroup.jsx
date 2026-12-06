@@ -42,20 +42,20 @@ export default function LibraryLevelGroup({ code, name, exercises, onOpenExercis
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="rounded-xl bg-[#0d3f22] border border-transparent hover:border-[#186a35] transition-colors"
+      className="rounded-xl bg-[#0f2a3d] border border-transparent hover:border-[#1a4560] transition-colors"
     >
       <CollapsibleTrigger className="w-full flex items-center gap-3 p-3 text-left">
-        <span className="text-sm font-bold px-2.5 py-1 rounded-lg bg-[#2fe06b] text-[#062b16] shrink-0">
+        <span className="text-sm font-bold px-2.5 py-1 rounded-lg bg-[#9fd8ff] text-[#071c2b] shrink-0">
           {code}
         </span>
         {name ? (
-          <span className="flex-1 text-sm text-[#d8f0da] leading-snug">{name}</span>
+          <span className="flex-1 text-sm text-[#d6ecf8] leading-snug">{name}</span>
         ) : (
           <span className="flex-1" />
         )}
-        <span className="text-[11px] text-[#9bd0a8] shrink-0">{exercises.length}</span>
+        <span className="text-[11px] text-[#8fb4cc] shrink-0">{exercises.length}</span>
         <ChevronDown
-          className={`w-4 h-4 text-[#2fe06b] shrink-0 transition-transform ${
+          className={`w-4 h-4 text-[#9fd8ff] shrink-0 transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />

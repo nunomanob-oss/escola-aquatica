@@ -11,11 +11,11 @@ export default function ProgressionSteps({ exercise }) {
   return (
     <ul className="space-y-2">
       {steps.map(({ label, hint, text, Icon }) => (
-        <li key={label} className="flex gap-2 text-sm text-[#d8f0da] leading-relaxed">
-          <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#2fe06b]" />
+        <li key={label} className="flex gap-2 text-sm text-[#d6ecf8] leading-relaxed">
+          <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#9fd8ff]" />
           <span>
             <span className="font-semibold text-white">{label}</span>
-            <span className="text-[11px] text-[#9bd0a8]"> ({hint})</span>: {text}
+            <span className="text-[11px] text-[#8fb4cc]"> ({hint})</span>: {text}
           </span>
         </li>
       ))}

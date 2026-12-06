@@ -5,7 +5,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 
 const base = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors";
 
-// Verde no resto da app; azul com vidro na página Piscina, para combinar com o painel.
+// Tema azul com vidro (o da página Piscina) em toda a app; o verde antigo fica disponível com theme="green".
 const THEMES = {
   green: {
     active: `${base} bg-[#2fe06b] text-[#062b16]`,
@@ -19,7 +19,7 @@ const THEMES = {
   },
 };
 
-export default function AppNav({ theme = "green" }) {
+export default function AppNav({ theme = "pool" }) {
   const { active, inactive, logout: logoutBtn } = THEMES[theme] || THEMES.green;
   const navigate = useNavigate();
   const { data: session } = useSession();

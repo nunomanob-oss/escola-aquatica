@@ -8,14 +8,14 @@ const PERIOD_BADGE = "bg-amber-400/15 text-amber-300 border-amber-400/30";
 
 // Traço horizontal que liga cada nó à linha vertical do nível de cima.
 const branch =
-  "relative before:absolute before:-left-4 before:top-5 before:w-3 before:border-t before:border-[#186a35]";
+  "relative before:absolute before:-left-4 before:top-5 before:w-3 before:border-t before:border-[#1a4560]";
 
 function Difficulty({ rating }) {
   if (!rating) return null;
   return (
     <span className="inline-flex items-center gap-0.5" aria-label={`Dificuldade ${rating}/5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} className={`w-1.5 h-1.5 rounded-full ${n <= rating ? "bg-[#2fe06b]" : "bg-white/20"}`} />
+        <span key={n} className={`w-1.5 h-1.5 rounded-full ${n <= rating ? "bg-[#9fd8ff]" : "bg-white/20"}`} />
       ))}
     </span>
   );
@@ -26,7 +26,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
 
   return (
     <li className={branch}>
-      <div className="rounded-lg bg-[#062b16] p-3">
+      <div className="rounded-lg bg-[#071c2b] p-3">
         {exercise.image_diagram && (
           <button type="button" onClick={() => onOpen(exercise)} className="block w-full mb-3 rounded-md overflow-hidden">
             <Image src={exercise.image_diagram} alt={exercise.title} className="w-full aspect-video" />
@@ -35,11 +35,11 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
         <button
           type="button"
           onClick={() => onOpen(exercise)}
-          className="text-left text-sm font-semibold text-white hover:text-[#2fe06b]"
+          className="text-left text-sm font-semibold text-white hover:text-[#9fd8ff]"
         >
           {exercise.title}
         </button>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#9bd0a8]">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8fb4cc]">
           <span>{exercise.code}</span>
           {exercise.duration && <span>· {exercise.duration}</span>}
           <Difficulty rating={exercise.difficulty_rating} />
@@ -47,7 +47,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
         </div>
 
         {(exercise.regression || exercise.progression) && (
-          <div className="mt-3 border-l border-[#186a35] pl-3">
+          <div className="mt-3 border-l border-[#1a4560] pl-3">
             <ProgressionSteps exercise={exercise} />
           </div>
         )}
@@ -58,8 +58,8 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
             onClick={() => onToggle(exercise.id)}
             className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-colors ${
               inLesson
-                ? "bg-[#2fe06b] text-[#062b16]"
-                : "bg-[#186a35] text-[#d8f0da] hover:bg-[#2fe06b]/30"
+                ? "bg-[#9fd8ff] text-[#071c2b]"
+                : "bg-[#1a4560] text-[#d6ecf8] hover:bg-[#9fd8ff]/30"
             }`}
           >
             {inLesson ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -68,7 +68,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
           <button
             type="button"
             onClick={() => onOpen(exercise)}
-            className="flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-[#d8f0da] hover:bg-[#186a35]"
+            className="flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-[#d6ecf8] hover:bg-[#1a4560]"
           >
             <Eye className="w-3.5 h-3.5" />
             Ver ficha
@@ -87,7 +87,7 @@ function ContentNode({ content, examples, levelCode, selectedIds, onToggle, onOp
     <li className={branch}>
       <div
         className={`rounded-xl border transition-colors ${
-          checked ? "bg-[#186a35] border-[#2fe06b]/40" : "bg-[#0d3f22] border-transparent"
+          checked ? "bg-[#1a4560] border-[#9fd8ff]/40" : "bg-[#0f2a3d] border-transparent"
         }`}
       >
         <div className="flex items-start gap-3 p-4">
@@ -95,11 +95,11 @@ function ContentNode({ content, examples, levelCode, selectedIds, onToggle, onOp
             <Checkbox
               checked={checked}
               onCheckedChange={() => onToggle(content.id)}
-              className="mt-0.5 w-5 h-5 border-[#9bd0a8] data-checked:bg-[#2fe06b] data-checked:border-[#2fe06b] data-checked:text-[#062b16]"
+              className="mt-0.5 w-5 h-5 border-[#8fb4cc] data-checked:bg-[#9fd8ff] data-checked:border-[#9fd8ff] data-checked:text-[#071c2b]"
             />
             <span className="flex-1">
               <span className="block text-sm sm:text-base text-white leading-snug">
-                <span className="text-[#9bd0a8] mr-1.5">{content.number}.</span>
+                <span className="text-[#8fb4cc] mr-1.5">{content.number}.</span>
                 {content.title}
               </span>
               {content.period && (
@@ -114,18 +114,18 @@ function ContentNode({ content, examples, levelCode, selectedIds, onToggle, onOp
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              className="flex items-center gap-1 shrink-0 px-2.5 h-9 rounded-lg text-xs font-semibold text-[#2fe06b] hover:bg-[#2fe06b]/10"
+              className="flex items-center gap-1 shrink-0 px-2.5 h-9 rounded-lg text-xs font-semibold text-[#9fd8ff] hover:bg-[#9fd8ff]/10"
             >
               <Lightbulb className="w-3.5 h-3.5" />
               Exemplos
-              <span className="text-[#9bd0a8]">{examples.length}</span>
+              <span className="text-[#8fb4cc]">{examples.length}</span>
               <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
             </button>
           )}
         </div>
 
         {open && (
-          <ul className="ml-6 mr-3 mb-3 border-l border-[#186a35] pl-4 space-y-2">
+          <ul className="ml-6 mr-3 mb-3 border-l border-[#1a4560] pl-4 space-y-2">
             {examples.map((exercise) => (
               <ExampleNode
                 key={exercise.id}
@@ -153,14 +153,14 @@ function BlockNode({ block, children, total, selected }) {
         aria-expanded={open}
         className="flex w-full items-center gap-2 py-2 text-left"
       >
-        <ChevronDown className={`w-4 h-4 text-[#2fe06b] transition-transform ${open ? "" : "-rotate-90"}`} />
-        <h2 className="flex-1 text-[#2fe06b] text-xs font-semibold uppercase tracking-wider">{block}</h2>
-        <span className="text-[11px] text-[#9bd0a8]">
+        <ChevronDown className={`w-4 h-4 text-[#9fd8ff] transition-transform ${open ? "" : "-rotate-90"}`} />
+        <h2 className="flex-1 text-[#9fd8ff] text-xs font-semibold uppercase tracking-wider">{block}</h2>
+        <span className="text-[11px] text-[#8fb4cc]">
           {selected > 0 ? `${selected}/` : ""}
           {total}
         </span>
       </button>
-      {open && <ul className="ml-2 border-l border-[#186a35] pl-4 space-y-2">{children}</ul>}
+      {open && <ul className="ml-2 border-l border-[#1a4560] pl-4 space-y-2">{children}</ul>}
     </section>
   );
 }

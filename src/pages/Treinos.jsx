@@ -91,7 +91,7 @@ export default function Treinos() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#062b16] text-white pb-10">
+    <div className="piscina min-h-screen text-white pb-10">
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
@@ -100,7 +100,7 @@ export default function Treinos() {
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Fichas de Treino
             </h1>
-            <p className="text-[#9bd0a8] text-sm mt-1 max-w-xl">
+            <p className="text-[#8fb4cc] text-sm mt-1 max-w-xl">
               Monta a sessão de cada turma por blocos — aquecimento, técnica, série principal e
               retorno à calma — e imprime a ficha para levar para a borda da piscina
             </p>
@@ -110,7 +110,7 @@ export default function Treinos() {
               setEditing(null);
               setFormOpen(true);
             }}
-            className="w-full sm:w-auto bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+            className="w-full sm:w-auto bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
           >
             <Plus className="w-4 h-4 mr-1" />
             Nova ficha
@@ -120,7 +120,7 @@ export default function Treinos() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="w-10 h-10 border-4 border-[#0d3f22] border-t-[#2fe06b] rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#0f2a3d] border-t-[#9fd8ff] rounded-full animate-spin" />
         </div>
       ) : (
         <>
@@ -128,7 +128,7 @@ export default function Treinos() {
 
           <main className="px-4 sm:px-8 mt-4 max-w-3xl mx-auto w-full">
             {sheets.length === 0 ? (
-              <p className="text-[#9bd0a8] text-sm py-16 text-center">
+              <p className="text-[#8fb4cc] text-sm py-16 text-center">
                 Ainda não há fichas para esta turma. Cria a primeira com o botão "Nova ficha".
               </p>
             ) : (

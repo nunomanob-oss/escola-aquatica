@@ -6,7 +6,7 @@ import AddToTrainingDialog from "./AddToTrainingDialog";
 
 const PERIOD_STYLES = {
   SEPT_JAN: "bg-amber-400/15 text-amber-300 border-amber-400/30",
-  FEB_JUL: "bg-[#2fe06b]/15 text-[#2fe06b] border-[#2fe06b]/30",
+  FEB_JUL: "bg-[#9fd8ff]/15 text-[#9fd8ff] border-[#9fd8ff]/30",
   FULL_YEAR: "bg-violet-400/15 text-violet-300 border-violet-400/30",
   FIRST_WEEK_ONLY: "bg-rose-400/15 text-rose-300 border-rose-400/30",
 };
@@ -20,18 +20,18 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
       <div
         className={`rounded-xl border transition-colors ${
           isExample
-            ? "bg-[#0d3f22]/60 border-dashed border-[#2fe06b]/35"
-            : "bg-[#0d3f22] border-transparent hover:border-[#186a35]"
+            ? "bg-[#0f2a3d]/60 border-dashed border-[#9fd8ff]/35"
+            : "bg-[#0f2a3d] border-transparent hover:border-[#1a4560]"
         }`}
       >
         <div className="flex items-center gap-2 px-4 pt-4">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {isExample ? (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#2fe06b]/20 text-[#2fe06b]">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#9fd8ff]/20 text-[#9fd8ff]">
                 Exemplo
               </span>
             ) : (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-[#d8f0da]">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-[#d6ecf8]">
                 {exercise.level_id}
               </span>
             )}
@@ -49,7 +49,7 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
             type="button"
             size="sm"
             onClick={() => setTrainingOpen(true)}
-            className="h-7 shrink-0 gap-1 bg-[#2fe06b] px-2.5 text-[11px] font-semibold text-[#062b16] hover:bg-[#2fe06b]/90"
+            className="h-7 shrink-0 gap-1 bg-[#9fd8ff] px-2.5 text-[11px] font-semibold text-[#071c2b] hover:bg-[#9fd8ff]/90"
           >
             <Plus className="size-3.5" />
             Treino
@@ -69,7 +69,7 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
                 className="w-full aspect-video"
               />
               {exercise.video_url && (
-                <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[#2fe06b]">
+                <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[#9fd8ff]">
                   <Play className="w-3 h-3" />
                   Vídeo
                 </span>

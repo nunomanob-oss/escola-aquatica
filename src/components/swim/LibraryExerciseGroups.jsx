@@ -21,7 +21,7 @@ export default function LibraryExerciseGroups({ exercises, onOpenExercise, level
       {groups.map(([key, items]) => (
         <div key={key}>
           {key !== "__none" && (
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9bd0a8] mb-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8fb4cc] mb-2">
               {key}
             </h3>
           )}

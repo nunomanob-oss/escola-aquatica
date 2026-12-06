@@ -10,15 +10,15 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Escola Aquática' },
-      { name: 'theme-color', content: '#062b16' },
+      { name: 'theme-color', content: '#071c2b' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   notFoundComponent: () => (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#062b16] p-6 text-center text-white">
-      <h1 className="text-4xl font-light text-[#2fe06b]">404</h1>
-      <p className="text-[#9bd0a8]">Página não encontrada.</p>
-      <a href="/" className="mt-2 rounded-lg bg-[#2fe06b] px-4 py-2 font-semibold text-[#062b16]">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#071c2b] p-6 text-center text-white">
+      <h1 className="text-4xl font-light text-[#9fd8ff]">404</h1>
+      <p className="text-[#8fb4cc]">Página não encontrada.</p>
+      <a href="/" className="mt-2 rounded-lg bg-[#9fd8ff] px-4 py-2 font-semibold text-[#071c2b]">
         Voltar ao início
       </a>
     </main>
@@ -33,7 +33,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-[#062b16] text-white antialiased">
+      <body className="bg-[#071c2b] text-white antialiased">
         {children}
         <Toaster />
         <TanStackDevtools

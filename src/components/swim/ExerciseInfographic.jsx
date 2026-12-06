@@ -5,9 +5,9 @@ export default function ExerciseInfographic({ exercise }) {
   const url = exercise.image_diagram || null;
 
   return (
-    <div className="rounded-xl bg-[#062b16] p-3">
+    <div className="rounded-xl bg-[#071c2b] p-3">
       <div className="mb-2">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#2fe06b]">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9fd8ff]">
           Demonstração
         </h4>
       </div>
@@ -22,7 +22,7 @@ export default function ExerciseInfographic({ exercise }) {
           />
         </div>
       ) : (
-        <p className="text-[11px] text-[#9bd0a8] leading-relaxed">
+        <p className="text-[11px] text-[#8fb4cc] leading-relaxed">
           Ainda não há imagem de demonstração para este exercício.
         </p>
       )}

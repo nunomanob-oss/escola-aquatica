@@ -9,8 +9,8 @@ export default function ExerciseListBlock({ title, items, numbered = false }) {
     <DetailBlock title={title}>
       <ul className="space-y-1">
         {items.map((item, index) => (
-          <li key={`${index}-${item}`} className="flex gap-2 text-sm text-[#d8f0da] leading-relaxed">
-            <span className="text-[#2fe06b] font-semibold">{numbered ? `${index + 1}.` : "•"}</span>
+          <li key={`${index}-${item}`} className="flex gap-2 text-sm text-[#d6ecf8] leading-relaxed">
+            <span className="text-[#9fd8ff] font-semibold">{numbered ? `${index + 1}.` : "•"}</span>
             {item}
           </li>
         ))}

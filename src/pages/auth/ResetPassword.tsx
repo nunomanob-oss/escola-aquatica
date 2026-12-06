@@ -21,7 +21,7 @@ export default function ResetPassword({ token }: { token?: string }) {
         title="Ligação inválida"
         subtitle="Esta ligação para repor a palavra-passe está incompleta ou é inválida"
         footer={
-          <Link to="/forgot-password" className="font-medium text-[#2fe06b] hover:underline">
+          <Link to="/forgot-password" className="font-medium text-[#9fd8ff] hover:underline">
             Pedir nova ligação
           </Link>
         }

@@ -31,7 +31,7 @@ function MediaBlock({ exercise }) {
   if (!url) {
     // Com ilustração, a falta de vídeo não precisa de aviso.
     if (exercise.image_diagram) return null;
-    return <p className="text-[11px] text-[#9bd0a8]">Sem vídeo associado a este exercício.</p>;
+    return <p className="text-[11px] text-[#8fb4cc]">Sem vídeo associado a este exercício.</p>;
   }
 
   const isEmbed = /youtube\.com|youtu\.be|vimeo\.com/.test(url);
@@ -103,10 +103,10 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
           if (!open) onClose();
         }}
       >
-        <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0d3f22] border-[#186a35] text-white sm:max-w-2xl">
+        <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-left text-white">{exercise.title}</DialogTitle>
-            <DialogDescription className="text-left text-[#9bd0a8]">
+            <DialogDescription className="text-left text-[#8fb4cc]">
               {exercise.code ? `${exercise.code} · ` : ""}
               {exercise.category || "Sem categoria"}
             </DialogDescription>
@@ -116,7 +116,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
             {styles.map((style) => (
               <span
                 key={style}
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2fe06b]/20 text-[#2fe06b]"
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9fd8ff]/20 text-[#9fd8ff]"
               >
                 {style}
               </span>
@@ -125,7 +125,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
               (exercise.turmas || []).map((turma) => (
                 <span
                   key={turma}
-                  className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d8f0da]"
+                  className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d6ecf8]"
                 >
                   {turma}
                 </span>
@@ -133,7 +133,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
             {athleteLevels.map((level) => (
               <span
                 key={level}
-                className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d8f0da]"
+                className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d6ecf8]"
               >
                 {level}
               </span>
@@ -153,7 +153,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
 
           {exercise.description && (
             <Block title="Execução Técnica">
-              <p className="text-sm text-[#d8f0da] leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-[#d6ecf8] leading-relaxed whitespace-pre-line">
                 {exercise.description}
               </p>
             </Block>
@@ -161,7 +161,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
 
           {exercise.primary_objective && (
             <Block title="Objetivo Principal">
-              <p className="text-sm text-[#d8f0da] leading-relaxed">
+              <p className="text-sm text-[#d6ecf8] leading-relaxed">
                 {exercise.primary_objective}
               </p>
             </Block>
@@ -169,7 +169,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
 
           {exercise.organization && (
             <Block title="Organização">
-              <p className="text-sm text-[#d8f0da] leading-relaxed">{exercise.organization}</p>
+              <p className="text-sm text-[#d6ecf8] leading-relaxed">{exercise.organization}</p>
             </Block>
           )}
 
@@ -179,7 +179,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
 
           {exercise.success_criteria && (
             <Block title="Critério de Êxito">
-              <p className="text-sm text-[#d8f0da] leading-relaxed">{exercise.success_criteria}</p>
+              <p className="text-sm text-[#d6ecf8] leading-relaxed">{exercise.success_criteria}</p>
             </Block>
           )}
 
@@ -191,13 +191,13 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
 
           {exercise.age_adaptation && (
             <Block title="Adaptação à Idade">
-              <p className="text-sm text-[#d8f0da] leading-relaxed">{exercise.age_adaptation}</p>
+              <p className="text-sm text-[#d6ecf8] leading-relaxed">{exercise.age_adaptation}</p>
             </Block>
           )}
 
           {exercise.common_mistakes && (
             <Block title="Erros Comuns e Correções">
-              <p className="text-sm text-[#d8f0da] leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-[#d6ecf8] leading-relaxed whitespace-pre-line">
                 {exercise.common_mistakes}
               </p>
             </Block>
@@ -206,15 +206,15 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
           {(exercise.coaching_cues || focusPoints.length > 0) && (
             <Block title="Gatilhos do Treinador">
               {exercise.coaching_cues && (
-                <p className="text-base font-semibold text-[#2fe06b] leading-relaxed">
+                <p className="text-base font-semibold text-[#9fd8ff] leading-relaxed">
                   {exercise.coaching_cues}
                 </p>
               )}
               {focusPoints.length > 0 && (
                 <ul className="mt-2 space-y-1">
                   {focusPoints.map((point) => (
-                    <li key={point} className="flex gap-2 text-sm text-[#d8f0da]">
-                      <span className="text-[#2fe06b]">•</span>
+                    <li key={point} className="flex gap-2 text-sm text-[#d6ecf8]">
+                      <span className="text-[#9fd8ff]">•</span>
                       {point}
                     </li>
                   ))}
@@ -233,9 +233,9 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
                   return (
                     <span
                       key={item}
-                      className="flex items-center gap-1.5 text-[11px] bg-[#0d3f22] px-2 py-1 rounded-full text-[#d8f0da]"
+                      className="flex items-center gap-1.5 text-[11px] bg-[#0f2a3d] px-2 py-1 rounded-full text-[#d6ecf8]"
                     >
-                      <Icon className="w-3.5 h-3.5 text-[#2fe06b]" />
+                      <Icon className="w-3.5 h-3.5 text-[#9fd8ff]" />
                       {item}
                     </span>
                   );
@@ -247,11 +247,11 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
                     <span
                       key={n}
                       className={`w-2 h-2 rounded-full ${
-                        n <= rating ? "bg-[#2fe06b]" : "bg-white/20"
+                        n <= rating ? "bg-[#9fd8ff]" : "bg-white/20"
                       }`}
                     />
                   ))}
-                  <span className="text-[11px] text-[#9bd0a8] ml-1">Dificuldade {rating}/5</span>
+                  <span className="text-[11px] text-[#8fb4cc] ml-1">Dificuldade {rating}/5</span>
                 </div>
               )}
             </Block>
@@ -262,7 +262,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#9bd0a8]"
+                  className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#8fb4cc]"
                 >
                   #{tag}
                 </span>
@@ -273,7 +273,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <Button
               onClick={() => setTrainingOpen(true)}
-              className="flex-1 bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+              className="flex-1 bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
             >
               <Plus className="w-4 h-4 mr-1" />
               Adicionar ao Treino
@@ -282,7 +282,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
               variant="ghost"
               onClick={handleDuplicate}
               disabled={duplicating}
-              className="flex-1 text-[#d8f0da] hover:bg-[#186a35] hover:text-white"
+              className="flex-1 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white"
             >
               <Copy className="w-4 h-4 mr-1" />
               {duplicating ? "A duplicar…" : "Duplicar como personalizado"}
