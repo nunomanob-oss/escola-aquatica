@@ -22,8 +22,8 @@ import { SECTION_TEMPLATES } from "./workoutMeta";
 import { saveRecord } from "./offlineQueue";
 import { defaultLevelCode, levelSelectItems } from "./selectLabels";
 
-const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
-const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
+const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "glass-strong border-white/10 text-white";
 
 function buildSections(sheet) {
   return SECTION_TEMPLATES.map((template) => {
@@ -100,7 +100,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-lg">
+      <DialogContent className="max-h-[88vh] overflow-y-auto glass-strong border-white/10 text-white sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-white">
             {sheet ? "Editar ficha de treino" : "Nova ficha de treino"}
@@ -159,7 +159,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           </div>
 
           {sections.map((section, index) => (
-            <div key={section.title} className="rounded-xl bg-[#071c2b] p-3 space-y-2">
+            <div key={section.title} className="rounded-2xl glass-inset p-3 space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9fd8ff]">
                   {section.title}
@@ -209,7 +209,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           <Button
             onClick={handleSave}
             disabled={!title.trim() || !levelCode || saving}
-            className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+            className="w-full glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
           >
             {saving ? "A guardar…" : sheet ? "Guardar alterações" : "Criar ficha"}
           </Button>

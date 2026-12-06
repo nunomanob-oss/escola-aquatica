@@ -108,7 +108,7 @@
     --chart-3: oklch(0.55 0.13 245);
     --chart-4: oklch(0.42 0.1 245);
     --chart-5: oklch(0.32 0.06 240);
-    --sidebar: oklch(0.21 0.04 240);
+    --sidebar: oklch(0.21 0.04 240 / 0.6);
     --sidebar-foreground: oklch(0.97 0.01 230);
     --sidebar-primary: oklch(0.86 0.08 230);
     --sidebar-primary-foreground: oklch(0.22 0.05 240);
@@ -186,3 +186,36 @@
 @media (prefers-reduced-motion: reduce) {
     .piscina-stroke-a, .piscina-stroke-b, .piscina-kick { animation: none; }
 }
+
+/* ---------- Vidro (o aspeto da Piscina, usado em todas as abas) ---------- */
+.glass {
+    background: rgba(13, 34, 51, 0.55);
+    backdrop-filter: blur(24px) saturate(1.15);
+    -webkit-backdrop-filter: blur(24px) saturate(1.15);
+    box-shadow: 0 20px 60px -24px rgba(0, 0, 0, 0.6);
+}
+.glass-strong {
+    background: rgba(13, 34, 51, 0.82);
+    backdrop-filter: blur(32px) saturate(1.15);
+    -webkit-backdrop-filter: blur(32px) saturate(1.15);
+}
+.glass-inset { background: rgba(255, 255, 255, 0.04); }
+.glass-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgb(224 242 254 / 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.glass-chip:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.glass-chip-on {
+    background: #bae6fd;
+    color: #06243a;
+    border: 1px solid #e0f2fe;
+    box-shadow: 0 10px 25px -10px rgb(125 211 252 / 0.45);
+}
+.page-title { font-weight: 300; letter-spacing: -0.02em; }
+.page-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.25em; color: rgb(186 230 253 / 0.6); }
+
+/* Barra lateral do Admin com vidro. */
+[data-sidebar="sidebar"] { backdrop-filter: blur(24px) saturate(1.15); -webkit-backdrop-filter: blur(24px) saturate(1.15); }

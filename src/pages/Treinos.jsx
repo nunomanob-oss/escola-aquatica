@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { entities } from "@/lib/entities";
 import { Plus } from "lucide-react";
 import AppNav from "@/components/swim/AppNav";
+import PageBackdrop from "@/components/swim/PageBackdrop";
 import FilterChipRow from "@/components/swim/FilterChipRow";
 import WorkoutSheetCard from "@/components/swim/WorkoutSheetCard";
 import WorkoutSheetForm from "@/components/swim/WorkoutSheetForm";
@@ -91,13 +92,15 @@ export default function Treinos() {
   ];
 
   return (
-    <div className="piscina min-h-screen text-white pb-10">
+    <div className="piscina relative isolate min-h-screen text-white pb-10">
+      <PageBackdrop image="/exercicios/BIB-APF-001.webp" />
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            <p className="page-eyebrow">Escola Aquática</p>
+            <h1 className="text-3xl sm:text-4xl page-title text-white">
               Fichas de Treino
             </h1>
             <p className="text-[#8fb4cc] text-sm mt-1 max-w-xl">
@@ -110,7 +113,7 @@ export default function Treinos() {
               setEditing(null);
               setFormOpen(true);
             }}
-            className="w-full sm:w-auto bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+            className="w-full sm:w-auto glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
           >
             <Plus className="w-4 h-4 mr-1" />
             Nova ficha

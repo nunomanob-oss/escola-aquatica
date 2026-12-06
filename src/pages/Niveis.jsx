@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { entities } from "@/lib/entities";
 import LevelTabs from "@/components/swim/LevelTabs";
 import AppNav from "@/components/swim/AppNav";
+import PageBackdrop from "@/components/swim/PageBackdrop";
 import ContentItem from "@/components/swim/niveis/ContentItem";
 import LessonSummaryPanel from "@/components/swim/niveis/LessonSummaryPanel";
 import ExerciseDetailDialog from "@/components/swim/ExerciseDetailDialog";
@@ -20,8 +21,8 @@ const readJson = (key, fallback) => {
 };
 
 const chip = (active) =>
-  `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-    active ? "bg-[#9fd8ff] text-[#071c2b]" : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
+  `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+    active ? "glass-chip-on" : "glass-chip"
   }`;
 
 export default function Niveis() {
@@ -123,18 +124,20 @@ export default function Niveis() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#071c2b] flex items-center justify-center">
+      <div className="min-h-screen piscina flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#0f2a3d] border-t-[#9fd8ff] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="piscina min-h-screen text-white pb-6 flex flex-col">
+    <div className="piscina relative isolate min-h-screen text-white pb-6 flex flex-col">
+      <PageBackdrop image="/exercicios/EX-001.webp" />
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Conteúdos por nível</h1>
+        <p className="page-eyebrow">Escola Aquática</p>
+        <h1 className="text-3xl sm:text-4xl page-title text-white">Conteúdos por nível</h1>
         <p className="text-[#8fb4cc] text-sm mt-1">
           Escolhe o nível e o mês, marca os conteúdos da aula e copia o sumário
         </p>
@@ -144,7 +147,7 @@ export default function Niveis() {
 
       <main className="px-4 sm:px-8 mt-4 max-w-3xl mx-auto w-full flex-1">
         {activeLevel && (
-          <div className="mb-4 rounded-xl bg-[#0f2a3d] p-4 text-sm">
+          <div className="mb-4 rounded-2xl glass p-4 text-sm">
             <p className="font-semibold text-white">{activeLevel.stage || activeLevel.name}</p>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#8fb4cc]">
               {activeLevel.age_range && <span>Idade: {activeLevel.age_range}</span>}

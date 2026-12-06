@@ -12,7 +12,7 @@ export default function ExerciseItem({ exercise, checked, onToggle }) {
   return (
     <label
       className={`flex items-start gap-3 p-4 rounded-xl border transition-colors duration-150 cursor-pointer select-none ${
-        checked ? "bg-[#1a4560] border-[#9fd8ff]/40" : "bg-[#0f2a3d] border-transparent hover:border-[#1a4560]"
+        checked ? "bg-sky-300/15 border-sky-200/40 backdrop-blur-xl" : "glass border-white/10 hover:border-sky-200/30"
       }`}
     >
       <Checkbox

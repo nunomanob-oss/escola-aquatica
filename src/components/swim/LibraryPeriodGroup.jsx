@@ -11,7 +11,7 @@ export default function LibraryPeriodGroup({ label, exercises, onOpenExercise })
   const [open, setOpen] = useState(false);
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg bg-[#071c2b]">
+    <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg glass-inset">
       <CollapsibleTrigger className="w-full flex items-center gap-2 p-2.5 text-left">
         <ChevronRight
           className={`w-4 h-4 text-[#9fd8ff] shrink-0 transition-transform ${

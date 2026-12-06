@@ -29,7 +29,7 @@ export default function ContentItem({ content, month, examples = [], levelCode, 
   return (
     <div
       className={`rounded-xl border transition-colors duration-150 ${
-        checked ? "bg-[#1a4560] border-[#9fd8ff]/40" : "bg-[#0f2a3d] border-transparent hover:border-[#1a4560]"
+        checked ? "bg-sky-300/15 border-sky-200/40 backdrop-blur-xl" : "glass border-white/10 hover:border-sky-200/30"
       }`}
     >
       <div className="flex items-start gap-2 p-4">

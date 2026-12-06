@@ -31,8 +31,8 @@ const PERIODS = [
   { value: "FIRST_WEEK_ONLY", label: "Só na 1.ª semana (até 15 de setembro)" },
 ];
 
-const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
-const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
+const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "glass-strong border-white/10 text-white";
 
 export default function AddExerciseDialog({ open, onOpenChange, contents, levels, onCreated }) {
   const [levelId, setLevelId] = useState(ALL_LEVEL);
@@ -104,7 +104,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white">
+      <DialogContent className="max-h-[85vh] overflow-y-auto glass-strong border-white/10 text-white">
         <DialogHeader>
           <DialogTitle className="text-white">Adicionar exercício</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
@@ -215,7 +215,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
             <Button
               onClick={handleSave}
               disabled={!canSave || saving}
-              className="flex-1 bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+              className="flex-1 glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
             >
               {saving ? "A guardar…" : "Guardar"}
             </Button>

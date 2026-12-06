@@ -20,8 +20,8 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
       <div
         className={`rounded-xl border transition-colors ${
           isExample
-            ? "bg-[#0f2a3d]/60 border-dashed border-[#9fd8ff]/35"
-            : "bg-[#0f2a3d] border-transparent hover:border-[#1a4560]"
+            ? "bg-white/[0.03] backdrop-blur-md border-dashed border-[#9fd8ff]/35"
+            : "glass border-white/10 hover:border-sky-200/30"
         }`}
       >
         <div className="flex items-center gap-2 px-4 pt-4">

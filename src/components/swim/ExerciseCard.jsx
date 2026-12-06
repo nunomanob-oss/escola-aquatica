@@ -26,7 +26,7 @@ export default function ExerciseCard({ exercise, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(exercise)}
-      className="w-full text-left rounded-xl bg-[#0f2a3d] border border-transparent hover:border-[#9fd8ff]/60 p-3 transition-colors"
+      className="w-full text-left rounded-2xl glass border border-white/10 hover:border-[#9fd8ff]/60 p-3 transition-colors"
     >
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
         {styles.map((style) => (

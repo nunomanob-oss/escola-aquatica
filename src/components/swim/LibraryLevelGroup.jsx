@@ -42,10 +42,10 @@ export default function LibraryLevelGroup({ code, name, exercises, onOpenExercis
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="rounded-xl bg-[#0f2a3d] border border-transparent hover:border-[#1a4560] transition-colors"
+      className="rounded-2xl glass border border-white/10 hover:border-[#1a4560] transition-colors"
     >
       <CollapsibleTrigger className="w-full flex items-center gap-3 p-3 text-left">
-        <span className="text-sm font-bold px-2.5 py-1 rounded-lg bg-[#9fd8ff] text-[#071c2b] shrink-0">
+        <span className="text-sm font-bold px-2.5 py-1 rounded-lg glass-chip-on shrink-0">
           {code}
         </span>
         {name ? (
