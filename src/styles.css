@@ -176,3 +176,12 @@
     .piscina-spark-line, .piscina-caustics, .piscina-lane-glow, .piscina-backdrop { animation: none; }
     .piscina-swimmer { transition: none; }
 }
+.piscina-stroke-a { animation: piscina-stroke-a 1.6s linear infinite; }
+.piscina-stroke-b { opacity: 0; animation: piscina-stroke-b 1.6s linear infinite; }
+.piscina-kick { transform-box: fill-box; transform-origin: right center; animation: piscina-kick 0.4s ease-in-out infinite alternate; }
+@keyframes piscina-stroke-a { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes piscina-stroke-b { 0%, 48% { opacity: 0; } 52%, 100% { opacity: 1; } }
+@keyframes piscina-kick { from { transform: scaleY(0.75); } to { transform: scaleY(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+    .piscina-stroke-a, .piscina-stroke-b, .piscina-kick { animation: none; }
+}

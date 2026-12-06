@@ -4,11 +4,23 @@ import { BookOpen, ClipboardList, Layers, LogOut, Waves } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 
 const base = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors";
-const active = `${base} bg-[#2fe06b] text-[#062b16]`;
-const inactive = `${base} bg-[#0d3f22] text-[#d8f0da] hover:bg-[#186a35]`;
-const logoutBtn = `${base} bg-[#0d3f22] text-[#9bd0a8] hover:bg-[#186a35] hover:text-[#d8f0da] disabled:opacity-60`;
 
-export default function AppNav() {
+// Verde no resto da app; azul com vidro na página Piscina, para combinar com o painel.
+const THEMES = {
+  green: {
+    active: `${base} bg-[#2fe06b] text-[#062b16]`,
+    inactive: `${base} bg-[#0d3f22] text-[#d8f0da] hover:bg-[#186a35]`,
+    logout: `${base} bg-[#0d3f22] text-[#9bd0a8] hover:bg-[#186a35] hover:text-[#d8f0da] disabled:opacity-60`,
+  },
+  pool: {
+    active: `${base} rounded-full bg-sky-200 text-[#06243a] shadow-lg shadow-sky-300/30`,
+    inactive: `${base} rounded-full border border-white/10 bg-white/5 text-sky-100/80 backdrop-blur-md hover:bg-white/10 hover:text-white`,
+    logout: `${base} rounded-full border border-white/10 bg-white/5 text-sky-100/60 backdrop-blur-md hover:bg-white/10 hover:text-white disabled:opacity-60`,
+  },
+};
+
+export default function AppNav({ theme = "green" }) {
+  const { active, inactive, logout: logoutBtn } = THEMES[theme] || THEMES.green;
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -21,19 +33,19 @@ export default function AppNav() {
 
   return (
     <nav className="flex flex-wrap items-center gap-2 px-4 sm:px-8 pt-6">
-      <Link to="/niveis" className={inactive} activeProps={{ className: active }}>
+      <Link to="/niveis" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <Layers className="w-4 h-4" />
         Níveis
       </Link>
-      <Link to="/piscina" className={inactive} activeProps={{ className: active }}>
+      <Link to="/piscina" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <Waves className="w-4 h-4" />
         Piscina
       </Link>
-      <Link to="/biblioteca" className={inactive} activeProps={{ className: active }}>
+      <Link to="/biblioteca" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <BookOpen className="w-4 h-4" />
         Biblioteca
       </Link>
-      <Link to="/aulas" className={inactive} activeProps={{ className: active }}>
+      <Link to="/aulas" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <ClipboardList className="w-4 h-4" />
         Aulas
       </Link>

@@ -8,8 +8,24 @@ import { Check } from "lucide-react";
 const LEN = 1000; // comprimento da piscina (eixo das pistas)
 const WID = 560; // largura total (todas as pistas)
 const WALL = 34; // borda/cais à volta da água
-const START = WALL + 46; // onde o nadador começa
+const START = WALL + 64; // onde o nadador começa (pés junto à parede)
 const END = LEN - WALL - 60; // onde chega com 100%
+
+// Piscina de 25 m: distâncias em unidades do desenho.
+const METRE = (LEN - WALL * 2) / 25;
+const M5 = METRE * 5;
+const M15 = METRE * 15;
+
+export const ROPE_COLORS = { green: "#2bb24c", blue: "#1f6fd1", yellow: "#f5cc2a", red: "#e23b3b", marker: "#ffffff" };
+
+// Cor da raia i (0 = a mais perto de uma das paredes laterais), entre `ropes` raias.
+// Regra para 8 pistas: verde nas exteriores, azul nas 2 seguintes, amarelo ao centro; aqui em espelho.
+export function ropeColor(i, ropes) {
+  const fromSide = Math.min(i, ropes - 1 - i);
+  if (fromSide === 0) return "green";
+  if (fromSide <= 2) return "blue";
+  return "yellow";
+}
 
 export function laneGeometry(count) {
   const inner = WID - WALL * 2;
@@ -88,20 +104,26 @@ function Floor({ count, selected }) {
         })}
       </g>
 
-      {/* Marcas dos 5 m e 15 m */}
+      {/* Linhas dos 5 m (bandeirolas de costas) */}
       <g stroke="#e6f6ff" strokeOpacity="0.18" strokeDasharray="2 6">
-        <line x1={WALL + 110} y1={WALL} x2={WALL + 110} y2={WID - WALL} />
-        <line x1={LEN - WALL - 110} y1={WALL} x2={LEN - WALL - 110} y2={WID - WALL} />
+        <line x1={WALL + M5} y1={WALL} x2={WALL + M5} y2={WID - WALL} />
+        <line x1={LEN - WALL - M5} y1={WALL} x2={LEN - WALL - M5} y2={WID - WALL} />
       </g>
 
-      {/* Separadores de pista (bóias) */}
+      {/* Separadores de pista (raias) com as cores das regras da World Aquatics:
+          verde nas raias exteriores, azul a seguir, amarelo ao centro; boias vermelhas nos 5 m
+          de cada parede e uma boia diferente aos 15 m. */}
       {Array.from({ length: count - 1 }, (_, i) => {
         const y = edge(i + 1);
+        const color = ROPE_COLORS[ropeColor(i, count - 1)];
+        const floats = { strokeWidth: 4.2, strokeDasharray: "5 2.5", strokeLinecap: "round" };
         return (
           <g key={`rope${i}`}>
-            <line x1={WALL} y1={y} x2={LEN - WALL} y2={y} stroke="#e8f6ff" strokeOpacity="0.55" strokeWidth="3.2" strokeDasharray="5 3" />
-            <line x1={WALL} y1={y} x2={WALL + 70} y2={y} stroke="#7fd4ff" strokeWidth="3.2" strokeDasharray="5 3" />
-            <line x1={LEN - WALL - 70} y1={y} x2={LEN - WALL} y2={y} stroke="#7fd4ff" strokeWidth="3.2" strokeDasharray="5 3" />
+            <line x1={WALL} y1={y} x2={LEN - WALL} y2={y} stroke={color} {...floats} />
+            <line x1={WALL} y1={y} x2={WALL + M5} y2={y} stroke={ROPE_COLORS.red} {...floats} />
+            <line x1={LEN - WALL - M5} y1={y} x2={LEN - WALL} y2={y} stroke={ROPE_COLORS.red} {...floats} />
+            <line x1={WALL + M15 - 6} y1={y} x2={WALL + M15 + 6} y2={y} stroke={ROPE_COLORS.marker} {...floats} />
+            <line x1={LEN - WALL - M15 - 6} y1={y} x2={LEN - WALL - M15 + 6} y2={y} stroke={ROPE_COLORS.marker} {...floats} />
           </g>
         );
       })}
@@ -116,21 +138,59 @@ function Floor({ count, selected }) {
   );
 }
 
-// Nadador visto de cima: touca, ombros e braços. Leve ondulação na água.
-function Swimmer({ x, y, size, active }) {
+// Nadador visto de cima, a nadar crol para a direita: touca com óculos, ombros, fato,
+// pernas e braços. As duas fases da braçada alternam (animação CSS) para parecer que nada.
+const SKIN = "#E3AE8A";
+const SKIN_SHADE = "#C98F6C";
+
+function Stroke({ side, u }) {
+  // side = -1: braço de cima à frente; side = 1: o outro braço à frente.
+  const f = side;
   return (
-    <g transform={`translate(${x} ${y})`} className="piscina-swimmer">
-      <ellipse cx="-14" cy="0" rx={size * 1.5} ry={size * 0.55} fill="#e6f6ff" opacity="0.14" />
-      <path
-        d={`M${-size * 1.6} ${-size * 0.4} Q0 ${-size * 1.05} ${size * 0.9} ${-size * 0.95} M${-size * 1.6} ${size * 0.4} Q0 ${size * 1.05} ${size * 0.9} ${size * 0.95}`}
-        stroke={active ? "#e6f6ff" : "#c8dbe6"}
-        strokeOpacity="0.8"
-        strokeWidth={size * 0.28}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <ellipse cx={-size * 0.6} cy="0" rx={size * 0.75} ry={size * 0.6} fill="#2e4d63" />
-      <circle cx={size * 0.35} cy="0" r={size * 0.5} fill={active ? "#7fd4ff" : "#1B3A5C"} stroke="#e6f6ff" strokeWidth="1.2" />
+    <g>
+      {/* braço à frente (entrada da mão) */}
+      <path d={`M${0.2 * u} ${0.9 * f * u} Q${1.6 * u} ${0.95 * f * u} ${3.1 * u} ${0.5 * f * u}`} stroke={SKIN} strokeWidth={0.5 * u} strokeLinecap="round" fill="none" />
+      <ellipse cx={3.25 * u} cy={0.48 * f * u} rx={0.36 * u} ry={0.26 * u} fill={SKIN} />
+      {/* braço atrás (fim da puxada, junto à anca) */}
+      <path d={`M${0.1 * u} ${-0.95 * f * u} Q${-1 * u} ${-1.35 * f * u} ${-2.1 * u} ${-1.05 * f * u}`} stroke={SKIN_SHADE} strokeWidth={0.48 * u} strokeLinecap="round" fill="none" />
+      <ellipse cx={-2.25 * u} cy={-1 * f * u} rx={0.32 * u} ry={0.24 * u} fill={SKIN_SHADE} />
+    </g>
+  );
+}
+
+function Swimmer({ x, y, size, active, label, onClick }) {
+  const u = size;
+  const cap = active ? "#7fd4ff" : "#1B3A5C";
+  return (
+    <g transform={`translate(${x} ${y})`} className="piscina-swimmer cursor-pointer" onClick={onClick} role="button" aria-label={label}>
+      {/* esteira e bolhas */}
+      <ellipse cx={-4.6 * u} cy="0" rx={1.9 * u} ry={0.75 * u} fill="#e6f6ff" opacity="0.16" />
+      <g fill="#e6f6ff" opacity="0.35">
+        <circle cx={-5.4 * u} cy={-0.35 * u} r={0.16 * u} />
+        <circle cx={-6 * u} cy={0.25 * u} r={0.12 * u} />
+        <circle cx={-4.9 * u} cy={0.45 * u} r={0.1 * u} />
+      </g>
+      {active && <ellipse cx={-0.4 * u} cy="0" rx={4.6 * u} ry={1.9 * u} fill="none" stroke="#bfe9ff" strokeOpacity="0.7" strokeWidth="1.2" className="piscina-lane-glow" />}
+
+      {/* pernas (batimento alternado) */}
+      <g className="piscina-kick">
+        <path d={`M${-1.8 * u} ${-0.32 * u} L${-4 * u} ${-0.5 * u}`} stroke={SKIN} strokeWidth={0.55 * u} strokeLinecap="round" />
+        <path d={`M${-1.8 * u} ${0.32 * u} L${-3.9 * u} ${0.42 * u}`} stroke={SKIN_SHADE} strokeWidth={0.55 * u} strokeLinecap="round" />
+      </g>
+
+      {/* braçada: duas fases que alternam */}
+      <g className="piscina-stroke-a"><Stroke side={-1} u={u} /></g>
+      <g className="piscina-stroke-b"><Stroke side={1} u={u} /></g>
+
+      {/* tronco: ombros e fato */}
+      <ellipse cx={-0.3 * u} cy="0" rx={1.7 * u} ry={1.02 * u} fill={SKIN} />
+      <path d={`M${-0.4 * u} ${-0.95 * u} Q${-2.4 * u} ${-0.9 * u} ${-2.1 * u} 0 Q${-2.4 * u} ${0.9 * u} ${-0.4 * u} ${0.95 * u} Q${0.3 * u} 0 ${-0.4 * u} ${-0.95 * u} Z`} fill="#1B3A5C" />
+      <path d={`M${-1.4 * u} ${-0.5 * u} L${-1.4 * u} ${0.5 * u}`} stroke="#e23b3b" strokeWidth={0.18 * u} strokeLinecap="round" opacity="0.8" />
+
+      {/* cabeça: touca e elástico dos óculos */}
+      <ellipse cx={1.65 * u} cy="0" rx={0.82 * u} ry={0.7 * u} fill={cap} stroke="#e6f6ff" strokeWidth={active ? 1.4 : 0.8} />
+      <path d={`M${2 * u} ${-0.68 * u} Q${1.75 * u} 0 ${2 * u} ${0.68 * u}`} stroke="#0b1620" strokeWidth={0.16 * u} fill="none" opacity="0.7" />
+      <ellipse cx={1.25 * u} cy={-0.2 * u} rx={0.28 * u} ry={0.14 * u} fill="#ffffff" opacity="0.35" />
     </g>
   );
 }
@@ -138,7 +198,7 @@ function Swimmer({ x, y, size, active }) {
 export default function PoolScene({ lanes, selected, onSelect, vertical, metric, formatMetric }) {
   const count = lanes.length || 1;
   const { lane, center } = laneGeometry(count);
-  const swimmerSize = Math.min(11, lane * 0.26);
+  const swimmerSize = Math.min(10.5, lane * 0.21);
   const vbW = vertical ? WID : LEN;
   const vbH = vertical ? LEN : WID;
 
@@ -148,7 +208,15 @@ export default function PoolScene({ lanes, selected, onSelect, vertical, metric,
         <g transform={vertical ? `translate(${WID} 0) rotate(90)` : undefined}>
           <Floor count={count} selected={selected} />
           {lanes.map((l, i) => (
-            <Swimmer key={l.code} x={progressX(l.coverage)} y={center(i)} size={swimmerSize} active={i === selected} />
+            <Swimmer
+              key={l.code}
+              x={progressX(l.coverage)}
+              y={center(i)}
+              size={swimmerSize}
+              active={i === selected}
+              label={`Nadador da pista ${l.code}`}
+              onClick={() => onSelect(i)}
+            />
           ))}
         </g>
       </svg>
@@ -159,8 +227,8 @@ export default function PoolScene({ lanes, selected, onSelect, vertical, metric,
       {/* Etiquetas clicáveis de cada pista */}
       {lanes.map((l, i) => {
         const tagX = vertical
-          ? Math.min(progressX(l.coverage) + 22, LEN - WALL - 40)
-          : Math.min(progressX(l.coverage) + 26, LEN - WALL - 150);
+          ? Math.min(progressX(l.coverage) + 44, LEN - WALL - 40)
+          : Math.min(progressX(l.coverage) + 46, LEN - WALL - 150);
         const pos = toPercent(tagX, center(i), vertical);
         const isOn = i === selected;
         return (

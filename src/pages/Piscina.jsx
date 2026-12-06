@@ -222,7 +222,9 @@ export default function Piscina() {
         className="piscina-backdrop"
         style={laneExercise?.image_diagram ? { backgroundImage: `url(${laneExercise.image_diagram})` } : undefined}
       />
-      <AppNav />
+      <div className="max-w-7xl mx-auto">
+        <AppNav theme="pool" />
+      </div>
 
       <div className="px-4 sm:px-8 pt-6 max-w-7xl mx-auto">
         <header className="piscina-card flex flex-wrap items-end justify-between gap-3 mb-4">
