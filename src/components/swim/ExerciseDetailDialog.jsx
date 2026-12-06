@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { entities } from "@/lib/entities";
-import { Copy, Dumbbell, Plus } from "lucide-react";
+import { Copy, Dumbbell, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AddToTrainingDialog from "./AddToTrainingDialog";
+import AddExerciseDialog from "./AddExerciseDialog";
+import { CONTENT_ORDER } from "./exerciseMeta";
+import { useSession } from "@/lib/auth-client";
+import { toast } from "@/components/ui/use-toast";
 import ExerciseInfographic from "./ExerciseInfographic";
 import DetailBlock from "./DetailBlock";
 import ExerciseFormatBlock from "./ExerciseFormatBlock";
@@ -61,11 +65,37 @@ function MediaBlock({ exercise }) {
   );
 }
 
-export default function ExerciseDetailDialog({ exercise, onClose, levels, onDuplicated }) {
+// Pode editar/apagar: o autor do exercício ou um admin (o servidor verifica o mesmo).
+export function canEditExercise(exercise, user) {
+  if (!exercise || !user) return false;
+  if (user.role === "admin") return true;
+  return Boolean(exercise.created_by_id) && exercise.created_by_id === user.id;
+}
+
+export default function ExerciseDetailDialog({ exercise, onClose, levels, onDuplicated, onChanged }) {
   const [trainingOpen, setTrainingOpen] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { data: session } = useSession();
 
   if (!exercise) return null;
+
+  const canEdit = canEditExercise(exercise, session?.user);
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Apagar o exercício "${exercise.title}"? Esta ação não se pode desfazer.`)) return;
+    setDeleting(true);
+    try {
+      await entities.Exercise.delete(exercise.id);
+      onClose();
+      (onChanged || onDuplicated)?.();
+    } catch (error) {
+      toast({ title: error?.message || "Não foi possível apagar o exercício.", variant: "destructive" });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const styles = exercise.style || [];
   const athleteLevels = exercise.level || [];
@@ -82,17 +112,22 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
     delete copy.updated_date;
     delete copy.created_by_id;
 
-    await entities.Exercise.create({
-      ...copy,
-      code: undefined,
-      title: `${exercise.title} (personalizado)`,
-      is_custom: true,
-      is_example: false,
-    });
-
-    setDuplicating(false);
-    onClose();
-    onDuplicated();
+    try {
+      await entities.Exercise.create({
+        ...copy,
+        code: undefined,
+        source: null,
+        title: `${exercise.title} (personalizado)`,
+        is_custom: true,
+        is_example: false,
+      });
+      onClose();
+      onDuplicated?.();
+    } catch (error) {
+      toast({ title: error?.message || "Não foi possível duplicar o exercício.", variant: "destructive" });
+    } finally {
+      setDuplicating(false);
+    }
   };
 
   return (
@@ -288,8 +323,44 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
               {duplicating ? "A duplicar…" : "Duplicar como personalizado"}
             </Button>
           </div>
+
+          {canEdit && (
+            <div className="flex flex-col sm:flex-row gap-2 border-t border-white/10 pt-3">
+              <Button
+                variant="ghost"
+                onClick={() => setEditOpen(true)}
+                className="flex-1 text-[#d6ecf8] hover:bg-white/10 hover:text-white"
+              >
+                <Pencil className="w-4 h-4 mr-1" />
+                Editar exercício
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex-1 text-rose-300 hover:bg-rose-500/15 hover:text-rose-200"
+              >
+                <Trash2 className="w-4 h-4 mr-1" />
+                {deleting ? "A apagar…" : "Apagar exercício"}
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
+
+      {canEdit && (
+        <AddExerciseDialog
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          contents={CONTENT_ORDER}
+          levels={levels || []}
+          exercise={exercise}
+          onSaved={() => {
+            onClose();
+            (onChanged || onDuplicated)?.();
+          }}
+        />
+      )}
 
       <AddToTrainingDialog
         key={exercise.id}

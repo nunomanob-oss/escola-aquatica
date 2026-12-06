@@ -110,3 +110,17 @@ export function normalizeExercise(exercise) {
   if (!Array.isArray(exercise.style) || !exercise.style.includes("Crawl")) return exercise;
   return { ...exercise, style: exercise.style.map((s) => (s === "Crawl" ? "Crol" : s)) };
 }
+
+// Conteúdos da biblioteca, pela ordem em que aparecem.
+export const CONTENT_ORDER = [
+  "Adaptação ao Meio Aquático",
+  "Crol",
+  "Costas",
+  "Bruços",
+  "Mariposa",
+  "Estilos",
+  "Partidas e Viragens",
+  "Remadas e Sustentação",
+  "Pólo Aquático",
+  "Natação Sincronizada",
+];

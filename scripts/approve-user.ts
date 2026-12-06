@@ -58,7 +58,8 @@ async function setApproved(email: string, approved: boolean) {
 
   await db
     .update(schema.user)
-    .set({ approved, updatedAt: new Date() })
+    // Aprovar pela linha de comandos também dá o email como confirmado (serve para criar o primeiro admin).
+    .set(approved ? { approved, emailVerified: true, updatedAt: new Date() } : { approved, updatedAt: new Date() })
     .where(eq(schema.user.id, user.id))
 
   if (!approved) {

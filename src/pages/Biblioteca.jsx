@@ -17,22 +17,9 @@ import {
   isLibraryExercise,
   rank,
 } from "@/components/swim/libraryQuery";
-import { normalizeExercise } from "@/components/swim/exerciseMeta";
+import { CONTENT_ORDER, normalizeExercise } from "@/components/swim/exerciseMeta";
 import { CACHE_KEYS, fetchAll, loadWithCache } from "@/components/swim/offlineCache";
 import { Button } from "@/components/ui/button";
-
-const CONTENT_ORDER = [
-  "Adaptação ao Meio Aquático",
-  "Crol",
-  "Costas",
-  "Bruços",
-  "Mariposa",
-  "Estilos",
-  "Partidas e Viragens",
-  "Remadas e Sustentação",
-  "Pólo Aquático",
-  "Natação Sincronizada",
-];
 
 export default function Biblioteca() {
   const [levels, setLevels] = useState([]);

@@ -19,7 +19,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { ChevronsUpDownIcon, LogOutIcon, WavesIcon } from 'lucide-react'
-import { signOut } from '@/lib/auth-client'
+import { logoutAndClear } from '@/components/swim/logout'
 
 function initials(name: string) {
   return name
@@ -42,7 +42,7 @@ export function NavUser({
   const navigate = useNavigate()
 
   const handleLogout = async () => {
-    await signOut().catch(() => undefined)
+    if (!(await logoutAndClear())) return
     await navigate({ to: '/login' })
   }
 

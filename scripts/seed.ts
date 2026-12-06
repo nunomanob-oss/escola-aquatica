@@ -71,7 +71,7 @@ async function seedUsers() {
     if (existing) {
       await db
         .update(schema.user)
-        .set({ approved: true, role: demo.role, updatedAt: new Date() })
+        .set({ approved: true, emailVerified: true, role: demo.role, updatedAt: new Date() })
         .where(eq(schema.user.id, existing.id))
       skipped += 1
       continue

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { BookOpen, ClipboardList, Layers, LogOut, Shield, Waves } from "lucide-react";
-import { signOut, useSession } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
+import { logoutAndClear } from "./logout";
 
 const base = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors";
 
@@ -29,7 +30,11 @@ export default function AppNav({ theme = "pool" }) {
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
-    await signOut().catch(() => undefined);
+    const done = await logoutAndClear();
+    if (!done) {
+      setLoggingOut(false);
+      return;
+    }
     await navigate({ to: "/login" });
   };
 
