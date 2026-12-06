@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, ClipboardList, Layers, LogOut } from "lucide-react";
+import { BookOpen, ClipboardList, Layers, LogOut, Waves } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 
 const base = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors";
@@ -24,6 +24,10 @@ export default function AppNav() {
       <Link to="/niveis" className={inactive} activeProps={{ className: active }}>
         <Layers className="w-4 h-4" />
         Níveis
+      </Link>
+      <Link to="/piscina" className={inactive} activeProps={{ className: active }}>
+        <Waves className="w-4 h-4" />
+        Piscina
       </Link>
       <Link to="/biblioteca" className={inactive} activeProps={{ className: active }}>
         <BookOpen className="w-4 h-4" />

@@ -19,6 +19,7 @@ import { Route as AuthedAulasRouteImport } from './routes/_authed/aulas'
 import { Route as AuthedBibliotecaRouteImport } from './routes/_authed/biblioteca'
 import { Route as AuthedNiveisRouteImport } from './routes/_authed/niveis'
 import { Route as AuthedPainelRouteImport } from './routes/_authed/painel'
+import { Route as AuthedPiscinaRouteImport } from './routes/_authed/piscina'
 import { Route as AuthedTreinosRouteImport } from './routes/_authed/treinos'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -71,6 +72,11 @@ const AuthedPainelRoute = AuthedPainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPiscinaRoute = AuthedPiscinaRouteImport.update({
+  id: '/piscina',
+  path: '/piscina',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedTreinosRoute = AuthedTreinosRouteImport.update({
   id: '/treinos',
   path: '/treinos',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/biblioteca': typeof AuthedBibliotecaRoute
   '/niveis': typeof AuthedNiveisRoute
   '/painel': typeof AuthedPainelRoute
+  '/piscina': typeof AuthedPiscinaRoute
   '/treinos': typeof AuthedTreinosRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/biblioteca': typeof AuthedBibliotecaRoute
   '/niveis': typeof AuthedNiveisRoute
   '/painel': typeof AuthedPainelRoute
+  '/piscina': typeof AuthedPiscinaRoute
   '/treinos': typeof AuthedTreinosRoute
   '/': typeof AuthedIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/_authed/biblioteca': typeof AuthedBibliotecaRoute
   '/_authed/niveis': typeof AuthedNiveisRoute
   '/_authed/painel': typeof AuthedPainelRoute
+  '/_authed/piscina': typeof AuthedPiscinaRoute
   '/_authed/treinos': typeof AuthedTreinosRoute
   '/_authed/': typeof AuthedIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/biblioteca'
     | '/niveis'
     | '/painel'
+    | '/piscina'
     | '/treinos'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/biblioteca'
     | '/niveis'
     | '/painel'
+    | '/piscina'
     | '/treinos'
     | '/'
     | '/api/auth/$'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/_authed/biblioteca'
     | '/_authed/niveis'
     | '/_authed/painel'
+    | '/_authed/piscina'
     | '/_authed/treinos'
     | '/_authed/'
     | '/api/auth/$'
@@ -247,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPainelRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/piscina': {
+      id: '/_authed/piscina'
+      path: '/piscina'
+      fullPath: '/piscina'
+      preLoaderRoute: typeof AuthedPiscinaRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/treinos': {
       id: '/_authed/treinos'
       path: '/treinos'
@@ -269,6 +288,7 @@ interface AuthedRouteChildren {
   AuthedBibliotecaRoute: typeof AuthedBibliotecaRoute
   AuthedNiveisRoute: typeof AuthedNiveisRoute
   AuthedPainelRoute: typeof AuthedPainelRoute
+  AuthedPiscinaRoute: typeof AuthedPiscinaRoute
   AuthedTreinosRoute: typeof AuthedTreinosRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
@@ -278,6 +298,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedBibliotecaRoute: AuthedBibliotecaRoute,
   AuthedNiveisRoute: AuthedNiveisRoute,
   AuthedPainelRoute: AuthedPainelRoute,
+  AuthedPiscinaRoute: AuthedPiscinaRoute,
   AuthedTreinosRoute: AuthedTreinosRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
