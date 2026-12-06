@@ -71,7 +71,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
             className="flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-[#d6ecf8] hover:bg-[#1a4560]"
           >
             <Eye className="w-3.5 h-3.5" />
-            Ver como se faz
+            Descrição do exercício
           </button>
         </div>
       </div>

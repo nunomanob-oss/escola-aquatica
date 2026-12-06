@@ -61,7 +61,7 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
           type="button"
           onClick={() => onOpen?.(exercise)}
           className="group w-full text-left p-4 pt-2"
-          aria-label={`Ver como se faz: ${exercise.title}`}
+          aria-label={`Descrição do exercício: ${exercise.title}`}
         >
           {exercise.image_diagram && (
             <div className="relative mb-2 rounded-lg overflow-hidden bg-black/20">
