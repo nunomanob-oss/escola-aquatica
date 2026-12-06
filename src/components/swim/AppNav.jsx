@@ -35,13 +35,13 @@ export default function AppNav({ theme = "pool" }) {
 
   return (
     <nav className="flex flex-wrap items-center gap-2 px-4 sm:px-8 pt-6">
-      <Link to="/niveis" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
-        <Layers className="w-4 h-4" />
-        Níveis
-      </Link>
       <Link to="/piscina" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <Waves className="w-4 h-4" />
         Piscina
+      </Link>
+      <Link to="/niveis" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
+        <Layers className="w-4 h-4" />
+        Níveis
       </Link>
       <Link to="/biblioteca" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <BookOpen className="w-4 h-4" />
