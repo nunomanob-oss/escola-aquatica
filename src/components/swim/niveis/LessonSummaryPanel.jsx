@@ -90,7 +90,7 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
   };
 
   return (
-    <div className="sticky bottom-0 left-0 right-0 bg-[#0d3f22]/95 backdrop-blur border-t border-white/10 px-4 sm:px-8 py-3 sm:py-4">
+    <div className="sticky bottom-0 left-0 right-0 bg-[#0f2a3d]/95 backdrop-blur border-t border-white/10 px-4 sm:px-8 py-3 sm:py-4">
       <div className="max-w-3xl mx-auto">
         <button
           type="button"
@@ -98,10 +98,10 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
           aria-expanded={expanded}
           className="w-full flex items-center justify-between gap-3 text-left sm:mb-2 sm:pointer-events-none"
         >
-          <h3 className="text-sm font-semibold text-[#2fe06b] uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-[#9fd8ff] uppercase tracking-wide">
             Sumário da Aula {level ? `· ${level.code}` : ""}
           </h3>
-          <span className="flex items-center gap-2 text-xs text-[#9bd0a8]">
+          <span className="flex items-center gap-2 text-xs text-[#8fb4cc]">
             <span>
               {selectedContents.length} conteúdo(s)
               {selectedExercises.length > 0 && ` · ${selectedExercises.length} exercício(s)`}
@@ -117,21 +117,21 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
             value={date}
             onChange={(e) => setDate(e.target.value)}
             aria-label="Data da aula"
-            className="h-10 w-[9.5rem] shrink-0 rounded-lg bg-[#062b16] border border-white/10 px-2 text-sm text-white [color-scheme:dark]"
+            className="h-10 w-[9.5rem] shrink-0 rounded-lg bg-[#071c2b] border border-white/10 px-2 text-sm text-white [color-scheme:dark]"
           />
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Observações (opcional)"
-            className="h-10 flex-1 min-w-0 rounded-lg bg-[#062b16] border border-white/10 px-3 text-sm text-white placeholder:text-[#9bd0a8]/70"
+            className="h-10 flex-1 min-w-0 rounded-lg bg-[#071c2b] border border-white/10 px-3 text-sm text-white placeholder:text-[#8fb4cc]/70"
           />
         </div>
 
         {empty ? (
-          <p className="text-[#9bd0a8] text-sm mb-3">Marca os conteúdos (e os exercícios exemplo) que vais dar nesta aula.</p>
+          <p className="text-[#8fb4cc] text-sm mb-3">Marca os conteúdos (e os exercícios exemplo) que vais dar nesta aula.</p>
         ) : (
-          <pre className="max-h-20 sm:max-h-32 overflow-y-auto mb-3 whitespace-pre-wrap font-sans text-sm text-white/90 bg-[#062b16]/60 rounded-lg p-3">
+          <pre className="max-h-20 sm:max-h-32 overflow-y-auto mb-3 whitespace-pre-wrap font-sans text-sm text-white/90 bg-[#071c2b]/60 rounded-lg p-3">
             {text}
           </pre>
         )}
@@ -141,7 +141,7 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
           <Button
             onClick={handleCopy}
             disabled={empty}
-            className="flex-1 min-w-0 h-11 bg-[#2fe06b] text-[#062b16] hover:bg-[#6bffab] font-semibold"
+            className="flex-1 min-w-0 h-11 bg-[#9fd8ff] text-[#071c2b] hover:bg-[#6bffab] font-semibold"
           >
             {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
             {copied ? "Copiado!" : "Copiar"}
@@ -150,7 +150,7 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
             onClick={handleSave}
             disabled={empty || saving}
             variant="outline"
-            className="flex-1 min-w-0 h-11 border-[#2fe06b]/40 text-[#2fe06b] hover:bg-[#2fe06b]/10"
+            className="flex-1 min-w-0 h-11 border-[#9fd8ff]/40 text-[#9fd8ff] hover:bg-[#9fd8ff]/10"
           >
             <Save className="w-4 h-4 mr-2" />
             {saved ? "Guardado!" : saving ? "A guardar..." : "Guardar"}
@@ -160,7 +160,7 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
             disabled={empty}
             variant="ghost"
             aria-label="Limpar Seleção"
-            className="shrink-0 sm:flex-1 h-11 text-[#9bd0a8] hover:text-white hover:bg-white/5"
+            className="shrink-0 sm:flex-1 h-11 text-[#8fb4cc] hover:text-white hover:bg-white/5"
           >
             <Trash2 className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Limpar Seleção</span>

@@ -112,18 +112,18 @@ export default function Demo3DViewer({ presetId }) {
 
   return (
     <>
-      <div className="relative aspect-video rounded-lg overflow-hidden bg-[#062b16] touch-none">
+      <div className="relative aspect-video rounded-lg overflow-hidden bg-[#071c2b] touch-none">
         <div ref={holder} className="absolute inset-0" />
         <button
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pausar demonstração" : "Reproduzir demonstração"}
-          className="absolute right-2 bottom-2 w-8 h-8 rounded-full bg-black/70 text-[#2fe06b] flex items-center justify-center"
+          className="absolute right-2 bottom-2 w-8 h-8 rounded-full bg-black/70 text-[#9fd8ff] flex items-center justify-center"
         >
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
         </button>
       </div>
-      <p className="mt-2 min-h-[2.6em] text-sm leading-snug text-[#d8f0da]" aria-live="polite">
+      <p className="mt-2 min-h-[2.6em] text-sm leading-snug text-[#d6ecf8]" aria-live="polite">
         {caption}
       </p>
     </>

@@ -21,7 +21,7 @@ const readJson = (key, fallback) => {
 
 const chip = (active) =>
   `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-    active ? "bg-[#2fe06b] text-[#062b16]" : "bg-[#0d3f22] text-[#d8f0da] hover:bg-[#186a35]"
+    active ? "bg-[#9fd8ff] text-[#071c2b]" : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
   }`;
 
 export default function Niveis() {
@@ -123,19 +123,19 @@ export default function Niveis() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#062b16] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#0d3f22] border-t-[#2fe06b] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#071c2b] flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-[#0f2a3d] border-t-[#9fd8ff] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#062b16] text-white pb-6 flex flex-col">
+    <div className="piscina min-h-screen text-white pb-6 flex flex-col">
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Conteúdos por nível</h1>
-        <p className="text-[#9bd0a8] text-sm mt-1">
+        <p className="text-[#8fb4cc] text-sm mt-1">
           Escolhe o nível e o mês, marca os conteúdos da aula e copia o sumário
         </p>
       </header>
@@ -144,16 +144,16 @@ export default function Niveis() {
 
       <main className="px-4 sm:px-8 mt-4 max-w-3xl mx-auto w-full flex-1">
         {activeLevel && (
-          <div className="mb-4 rounded-xl bg-[#0d3f22] p-4 text-sm">
+          <div className="mb-4 rounded-xl bg-[#0f2a3d] p-4 text-sm">
             <p className="font-semibold text-white">{activeLevel.stage || activeLevel.name}</p>
-            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#9bd0a8]">
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#8fb4cc]">
               {activeLevel.age_range && <span>Idade: {activeLevel.age_range}</span>}
               {activeLevel.duration_min && <span>· {activeLevel.duration_min} min</span>}
               {activeLevel.space && <span>· {activeLevel.space}</span>}
               {activeLevel.max_students && <span>· Máx. {activeLevel.max_students} alunos</span>}
             </div>
             {activeLevel.requirements && (
-              <p className="mt-2 text-xs text-[#d8f0da]/80">Entrada: {activeLevel.requirements}</p>
+              <p className="mt-2 text-xs text-[#d6ecf8]/80">Entrada: {activeLevel.requirements}</p>
             )}
           </div>
         )}
@@ -169,7 +169,7 @@ export default function Niveis() {
         </div>
 
         <div className="mt-2 mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-[#9bd0a8]">
+          <p className="text-xs text-[#8fb4cc]">
             {inMonth} de {levelContents.length} conteúdos calendarizados para {monthName(month)}
           </p>
           <div className="flex gap-1.5">
@@ -183,12 +183,12 @@ export default function Niveis() {
         </div>
 
         {groups.length === 0 ? (
-          <p className="text-[#9bd0a8] text-sm py-8 text-center">Sem conteúdos calendarizados para {monthName(month)}.</p>
+          <p className="text-[#8fb4cc] text-sm py-8 text-center">Sem conteúdos calendarizados para {monthName(month)}.</p>
         ) : (
           <div className="space-y-6">
             {groups.map((group, i) => (
               <section key={`${group.block}-${i}`}>
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-[#2fe06b] mb-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-[#9fd8ff] mb-2">
                   {group.block || "Outros"}
                 </h2>
                 <div className="space-y-2">

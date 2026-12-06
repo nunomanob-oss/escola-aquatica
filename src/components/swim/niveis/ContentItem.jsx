@@ -29,7 +29,7 @@ export default function ContentItem({ content, month, examples = [], levelCode, 
   return (
     <div
       className={`rounded-xl border transition-colors duration-150 ${
-        checked ? "bg-[#186a35] border-[#2fe06b]/40" : "bg-[#0d3f22] border-transparent hover:border-[#186a35]"
+        checked ? "bg-[#1a4560] border-[#9fd8ff]/40" : "bg-[#0f2a3d] border-transparent hover:border-[#1a4560]"
       }`}
     >
       <div className="flex items-start gap-2 p-4">
@@ -39,29 +39,29 @@ export default function ContentItem({ content, month, examples = [], levelCode, 
           tabIndex={0}
           onClick={() => onToggle(content.id)}
           onKeyDown={onKeyDown}
-          className="flex flex-1 min-w-0 items-start gap-3 cursor-pointer select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2fe06b]/60"
+          className="flex flex-1 min-w-0 items-start gap-3 cursor-pointer select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#9fd8ff]/60"
         >
           <Checkbox
             checked={checked}
             tabIndex={-1}
             aria-hidden
-            className="pointer-events-none mt-0.5 w-5 h-5 border-[#9bd0a8] data-checked:bg-[#2fe06b] data-checked:border-[#2fe06b] data-checked:text-[#062b16]"
+            className="pointer-events-none mt-0.5 w-5 h-5 border-[#8fb4cc] data-checked:bg-[#9fd8ff] data-checked:border-[#9fd8ff] data-checked:text-[#071c2b]"
           />
           <div className="flex-1 min-w-0">
             <p className="text-sm sm:text-base text-white leading-snug">
-              <span className="text-[#9bd0a8] tabular-nums mr-1.5">{content.number}.</span>
+              <span className="text-[#8fb4cc] tabular-nums mr-1.5">{content.number}.</span>
               {content.title}
             </p>
 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className={`text-[11px] px-2 py-0.5 rounded-full border ${status.className}`}>{status.label}</span>
               {content.period && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full border border-white/15 text-[#d8f0da]">
+                <span className="text-[11px] px-2 py-0.5 rounded-full border border-white/15 text-[#d6ecf8]">
                   Introdução {content.period}
                 </span>
               )}
               {(content.continuity || []).length > 0 && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full border border-white/15 text-[#d8f0da]">
+                <span className="text-[11px] px-2 py-0.5 rounded-full border border-white/15 text-[#d6ecf8]">
                   Continuidade {content.continuity.join(" + ")}
                 </span>
               )}
@@ -73,8 +73,8 @@ export default function ContentItem({ content, month, examples = [], levelCode, 
                   key={m}
                   title={m}
                   className={`text-[9px] leading-4 text-center rounded-sm ${
-                    months.has(m) ? "bg-[#2fe06b]/25 text-[#c8f5d5]" : "bg-white/5 text-white/30"
-                  } ${m === month ? "ring-1 ring-[#2fe06b]" : ""}`}
+                    months.has(m) ? "bg-[#9fd8ff]/25 text-[#cfeeff]" : "bg-white/5 text-white/30"
+                  } ${m === month ? "ring-1 ring-[#9fd8ff]" : ""}`}
                 >
                   {m}
                 </span>
@@ -88,18 +88,18 @@ export default function ContentItem({ content, month, examples = [], levelCode, 
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="flex items-center gap-1 shrink-0 px-2.5 h-9 rounded-lg text-xs font-semibold text-[#2fe06b] hover:bg-[#2fe06b]/10"
+            className="flex items-center gap-1 shrink-0 px-2.5 h-9 rounded-lg text-xs font-semibold text-[#9fd8ff] hover:bg-[#9fd8ff]/10"
           >
             <Lightbulb className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Exemplos</span>
-            <span className="text-[#9bd0a8]">{examples.length}</span>
+            <span className="text-[#8fb4cc]">{examples.length}</span>
             <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
         )}
       </div>
 
       {open && (
-        <ul className="ml-6 mr-3 mb-3 border-l border-[#186a35] pl-4 space-y-2">
+        <ul className="ml-6 mr-3 mb-3 border-l border-[#1a4560] pl-4 space-y-2">
           {examples.map((exercise) => (
             <ExampleNode
               key={exercise.id}

@@ -42,7 +42,7 @@ export default function Login() {
       footer={
         <>
           Ainda não tens conta?{' '}
-          <Link to="/register" className="font-medium text-[#2fe06b] hover:underline">
+          <Link to="/register" className="font-medium text-[#9fd8ff] hover:underline">
             Criar conta
           </Link>
         </>
@@ -57,7 +57,7 @@ export default function Login() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Palavra-passe</Label>
-            <Link to="/forgot-password" className="text-xs text-[#2fe06b] hover:underline">
+            <Link to="/forgot-password" className="text-xs text-[#9fd8ff] hover:underline">
               Esqueceste-te?
             </Link>
           </div>

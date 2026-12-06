@@ -13,22 +13,22 @@ type Props = {
 // Cartão centrado usado pelas páginas de entrar, registo e recuperação.
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }: Props) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#062b16] px-4 text-white">
+    <div className="flex min-h-screen items-center justify-center piscina px-4 text-white">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2fe06b]">
-            <Icon className="h-7 w-7 text-[#062b16]" aria-hidden="true" />
+          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#9fd8ff]">
+            <Icon className="h-7 w-7 text-[#071c2b]" aria-hidden="true" />
           </div>
           <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-2 text-[#9bd0a8]">{subtitle}</p>}
+          {subtitle && <p className="mt-2 text-[#8fb4cc]">{subtitle}</p>}
         </div>
-        <Card className="bg-[#0d3f22] ring-[#186a35]">
+        <Card className="bg-[#0f2a3d] ring-[#1a4560]">
           <CardHeader className="sr-only">
             <CardTitle>{title}</CardTitle>
             <CardDescription>{subtitle}</CardDescription>
           </CardHeader>
           <CardContent className="p-6">{children}</CardContent>
-          {footer && <CardFooter className="justify-center text-sm text-[#9bd0a8]">{footer}</CardFooter>}
+          {footer && <CardFooter className="justify-center text-sm text-[#8fb4cc]">{footer}</CardFooter>}
         </Card>
       </div>
     </div>

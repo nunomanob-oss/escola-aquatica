@@ -9,7 +9,7 @@ function DifficultyDots({ rating }) {
       {[1, 2, 3, 4, 5].map((n) => (
         <span
           key={n}
-          className={`w-1.5 h-1.5 rounded-full ${n <= rating ? "bg-[#2fe06b]" : "bg-white/20"}`}
+          className={`w-1.5 h-1.5 rounded-full ${n <= rating ? "bg-[#9fd8ff]" : "bg-white/20"}`}
         />
       ))}
     </div>
@@ -26,13 +26,13 @@ export default function ExerciseCard({ exercise, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(exercise)}
-      className="w-full text-left rounded-xl bg-[#0d3f22] border border-transparent hover:border-[#2fe06b]/60 p-3 transition-colors"
+      className="w-full text-left rounded-xl bg-[#0f2a3d] border border-transparent hover:border-[#9fd8ff]/60 p-3 transition-colors"
     >
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
         {styles.map((style) => (
           <span
             key={style}
-            className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2fe06b]/20 text-[#2fe06b]"
+            className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9fd8ff]/20 text-[#9fd8ff]"
           >
             {style}
           </span>
@@ -52,7 +52,7 @@ export default function ExerciseCard({ exercise, onOpen }) {
             className="w-full aspect-video"
           />
           {exercise.video_url && (
-            <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[#2fe06b]">
+            <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[#9fd8ff]">
               <Play className="w-3 h-3" />
               Vídeo
             </span>
@@ -63,16 +63,16 @@ export default function ExerciseCard({ exercise, onOpen }) {
       <p className="text-sm font-semibold text-white leading-snug">{exercise.title}</p>
 
       {exercise.category && (
-        <p className="text-[11px] text-[#9bd0a8] mt-1">{exercise.category}</p>
+        <p className="text-[11px] text-[#8fb4cc] mt-1">{exercise.category}</p>
       )}
-      {exercise.code && <p className="text-[10px] font-mono text-[#9bd0a8] mt-1">{exercise.code}</p>}
+      {exercise.code && <p className="text-[10px] font-mono text-[#8fb4cc] mt-1">{exercise.code}</p>}
 
       {athleteLevels.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {athleteLevels.map((level) => (
             <span
               key={level}
-              className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d8f0da]"
+              className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#d6ecf8]"
             >
               {level}
             </span>
@@ -84,7 +84,7 @@ export default function ExerciseCard({ exercise, onOpen }) {
         <div className="flex items-center gap-1.5">
           {equipment.map((item) => {
             const Icon = EQUIPMENT_ICONS[item] || Minus;
-            return <Icon key={item} className="w-3.5 h-3.5 text-[#9bd0a8]" />;
+            return <Icon key={item} className="w-3.5 h-3.5 text-[#8fb4cc]" />;
           })}
         </div>
         {rating > 0 && <DifficultyDots rating={rating} />}

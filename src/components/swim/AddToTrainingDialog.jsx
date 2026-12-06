@@ -20,8 +20,8 @@ import { toast } from "@/components/ui/use-toast";
 import { appendToSummary } from "./offlineQueue";
 import { defaultLevelCode, levelLabel, levelSelectItems } from "./selectLabels";
 
-const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
-const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
+const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
 
 export default function AddToTrainingDialog({ exercise, open, onOpenChange, levels }) {
   const levelItems = useMemo(() => levelSelectItems(levels), [levels]);
@@ -60,22 +60,22 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#0d3f22] border-[#186a35] text-white sm:max-w-md">
+      <DialogContent className="bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Adicionar ao treino</DialogTitle>
-          <DialogDescription className="text-[#9bd0a8]">
+          <DialogDescription className="text-[#8fb4cc]">
             {exercise.title}
           </DialogDescription>
         </DialogHeader>
 
         {saved ? (
           <div className="space-y-3">
-            <p className="text-sm text-[#d8f0da]">
+            <p className="text-sm text-[#d6ecf8]">
               Exercício adicionado ao treino da turma <strong>{selectedLabel}</strong> em {date}.
             </p>
             <Button
               onClick={() => onOpenChange(false)}
-              className="w-full bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+              className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
             >
               Fechar
             </Button>
@@ -83,7 +83,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Turma</Label>
+              <Label className="text-[#d6ecf8]">Turma</Label>
               <Select items={levelItems} value={levelCode} onValueChange={setLevelCode}>
                 <SelectTrigger className={`${fieldStyles} w-full`}>
                   <SelectValue placeholder="Escolhe a turma" />
@@ -99,7 +99,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Data</Label>
+              <Label className="text-[#d6ecf8]">Data</Label>
               <Input
                 type="date"
                 value={date}
@@ -111,7 +111,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
             <Button
               onClick={handleSave}
               disabled={!levelCode || !date || saving}
-              className="w-full bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+              className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
             >
               {saving ? "A adicionar…" : "Adicionar ao treino"}
             </Button>

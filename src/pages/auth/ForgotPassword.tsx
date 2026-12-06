@@ -27,7 +27,7 @@ export default function ForgotPassword() {
       title="Recuperar palavra-passe"
       subtitle="Vamos enviar-te uma ligação para a repores"
       footer={
-        <Link to="/login" className="inline-flex items-center font-medium text-[#2fe06b] hover:underline">
+        <Link to="/login" className="inline-flex items-center font-medium text-[#9fd8ff] hover:underline">
           <ArrowLeft className="mr-1 h-3 w-3" />
           Voltar para entrar
         </Link>

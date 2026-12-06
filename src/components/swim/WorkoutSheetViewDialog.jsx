@@ -20,10 +20,10 @@ export default function WorkoutSheetViewDialog({ sheet, onClose, onPrint }) {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0d3f22] border-[#186a35] text-white sm:max-w-xl">
+      <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="text-left text-white">Ficha de treino</DialogTitle>
-          <DialogDescription className="text-left text-[#9bd0a8]">
+          <DialogDescription className="text-left text-[#8fb4cc]">
             Pré-visualização da ficha como sai no papel.
           </DialogDescription>
         </DialogHeader>
@@ -32,7 +32,7 @@ export default function WorkoutSheetViewDialog({ sheet, onClose, onPrint }) {
 
         <Button
           onClick={onPrint}
-          className="w-full bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+          className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
         >
           <Printer className="w-4 h-4 mr-1" />
           Imprimir ficha

@@ -12,14 +12,14 @@ export default function Demo3DBlock({ exercise }) {
     <DetailBlock title="Demonstração 3D">
       <Suspense
         fallback={
-          <div className="aspect-video rounded-lg bg-[#062b16] flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-[#0d3f22] border-t-[#2fe06b] rounded-full animate-spin" />
+          <div className="aspect-video rounded-lg bg-[#071c2b] flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-[#0f2a3d] border-t-[#9fd8ff] rounded-full animate-spin" />
           </div>
         }
       >
         <Demo3DViewer presetId={exercise.demo_3d} />
       </Suspense>
-      <p className="text-[11px] text-[#9bd0a8]">Arrasta para rodar e aproxima com dois dedos.</p>
+      <p className="text-[11px] text-[#8fb4cc]">Arrasta para rodar e aproxima com dois dedos.</p>
     </DetailBlock>
   );
 }

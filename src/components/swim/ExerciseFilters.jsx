@@ -25,8 +25,8 @@ import {
 import { hasActiveFilters, SOURCE_OPTIONS } from "./libraryQuery";
 
 const ALL = "__all";
-const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
-const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
+const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
 
 function advancedFilterCount(filters) {
   return ["source", "style", "category", "equipment", "level"].filter((key) => Boolean(filters[key]))
@@ -73,7 +73,7 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
     <>
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md lg:max-w-lg">
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9bd0a8]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8fb4cc]" />
           <Input
             value={filters.q}
             onChange={(e) => set("q")(e.target.value)}
@@ -87,14 +87,14 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
           variant="outline"
           onClick={() => setOpen(true)}
           aria-label="Abrir filtros"
-          className={`relative h-8 shrink-0 gap-1.5 rounded-lg border-[#186a35] bg-[#0d3f22] px-2.5 text-[#d8f0da] hover:bg-[#186a35] hover:text-white ${
-            activeCount ? "border-[#2fe06b]/50" : ""
+          className={`relative h-8 shrink-0 gap-1.5 rounded-lg border-[#1a4560] bg-[#0f2a3d] px-2.5 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white ${
+            activeCount ? "border-[#9fd8ff]/50" : ""
           }`}
         >
           <SlidersHorizontal className="size-4" />
           <span className="hidden sm:inline">Filtros</span>
           {activeCount > 0 ? (
-            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#2fe06b] text-[11px] font-bold text-[#062b16]">
+            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#9fd8ff] text-[11px] font-bold text-[#071c2b]">
               {activeCount}
             </span>
           ) : null}
@@ -106,7 +106,7 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
             variant="ghost"
             onClick={onClear}
             aria-label="Limpar pesquisa e filtros"
-            className="hidden h-8 shrink-0 px-2 text-[#9bd0a8] hover:bg-[#186a35] hover:text-white sm:inline-flex"
+            className="hidden h-8 shrink-0 px-2 text-[#8fb4cc] hover:bg-[#1a4560] hover:text-white sm:inline-flex"
           >
             <X className="size-4" />
           </Button>
@@ -114,10 +114,10 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-[#186a35] bg-[#0d3f22] text-white sm:max-w-md">
+        <DialogContent className="border-[#1a4560] bg-[#0f2a3d] text-white sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-white">Filtros</DialogTitle>
-            <DialogDescription className="text-[#9bd0a8]">
+            <DialogDescription className="text-[#8fb4cc]">
               Afina a biblioteca por origem, estilo, categoria, equipamento ou nível.
             </DialogDescription>
           </DialogHeader>
@@ -161,14 +161,14 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
               variant="ghost"
               onClick={clearAdvanced}
               disabled={activeCount === 0}
-              className="flex-1 text-[#d8f0da] hover:bg-[#186a35] hover:text-white disabled:opacity-40"
+              className="flex-1 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white disabled:opacity-40"
             >
               Limpar filtros
             </Button>
             <Button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex-1 bg-[#2fe06b] font-semibold text-[#062b16] hover:bg-[#2fe06b]/90"
+              className="flex-1 bg-[#9fd8ff] font-semibold text-[#071c2b] hover:bg-[#9fd8ff]/90"
             >
               Ver resultados
             </Button>

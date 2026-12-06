@@ -31,8 +31,8 @@ const PERIODS = [
   { value: "FIRST_WEEK_ONLY", label: "Só na 1.ª semana (até 15 de setembro)" },
 ];
 
-const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
-const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
+const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
 
 export default function AddExerciseDialog({ open, onOpenChange, contents, levels, onCreated }) {
   const [levelId, setLevelId] = useState(ALL_LEVEL);
@@ -104,17 +104,17 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto bg-[#0d3f22] border-[#186a35] text-white">
+      <DialogContent className="max-h-[85vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white">
         <DialogHeader>
           <DialogTitle className="text-white">Adicionar exercício</DialogTitle>
-          <DialogDescription className="text-[#9bd0a8]">
+          <DialogDescription className="text-[#8fb4cc]">
             Escolhe a turma e o conteúdo para o exercício ficar na tua biblioteca.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Turma</Label>
+            <Label className="text-[#d6ecf8]">Turma</Label>
             <Select items={levelItems} value={levelId} onValueChange={setLevelId}>
               <SelectTrigger className={`${fieldStyles} w-full`}>
                 <SelectValue placeholder="Escolhe a turma" />
@@ -130,7 +130,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Conteúdo</Label>
+            <Label className="text-[#d6ecf8]">Conteúdo</Label>
             <Select
               items={contentItems}
               value={content}
@@ -154,7 +154,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Subcategoria</Label>
+            <Label className="text-[#d6ecf8]">Subcategoria</Label>
             <Select items={subcategoryItems} value={subcategory} onValueChange={setSubcategory}>
               <SelectTrigger className={`${fieldStyles} w-full`}>
                 <SelectValue placeholder="Sem subcategoria" />
@@ -178,7 +178,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Exercício</Label>
+            <Label className="text-[#d6ecf8]">Exercício</Label>
             <Textarea
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -189,7 +189,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Época</Label>
+            <Label className="text-[#d6ecf8]">Época</Label>
             <Select items={periodItems} value={periodType} onValueChange={setPeriodType}>
               <SelectTrigger className={`${fieldStyles} w-full`}>
                 <SelectValue placeholder="Escolhe a época" />
@@ -208,14 +208,14 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
             <Button
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="flex-1 text-[#d8f0da] hover:bg-[#186a35] hover:text-white"
+              className="flex-1 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleSave}
               disabled={!canSave || saving}
-              className="flex-1 bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+              className="flex-1 bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
             >
               {saving ? "A guardar…" : "Guardar"}
             </Button>

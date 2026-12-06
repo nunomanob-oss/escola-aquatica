@@ -40,12 +40,12 @@ export default function Register() {
         title="Conta criada"
         subtitle="Aguarda a aprovação de um administrador"
         footer={
-          <Link to="/login" className="font-medium text-[#2fe06b] hover:underline">
+          <Link to="/login" className="font-medium text-[#9fd8ff] hover:underline">
             Voltar para entrar
           </Link>
         }
       >
-        <p className="text-center text-sm text-[#d8f0da]">{`${email}`}</p>
+        <p className="text-center text-sm text-[#d6ecf8]">{`${email}`}</p>
         <p className="mt-3 text-center text-sm">
           A tua conta foi criada, mas ainda não podes entrar. Um administrador tem de a aprovar
           antes de poderes usar a aplicação.
@@ -62,7 +62,7 @@ export default function Register() {
       footer={
         <>
           Já tens conta?{' '}
-          <Link to="/login" className="font-medium text-[#2fe06b] hover:underline">
+          <Link to="/login" className="font-medium text-[#9fd8ff] hover:underline">
             Entrar
           </Link>
         </>

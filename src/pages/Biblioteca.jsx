@@ -114,7 +114,7 @@ export default function Biblioteca() {
   };
 
   return (
-    <div className="min-h-screen bg-[#062b16] text-white pb-10">
+    <div className="piscina min-h-screen text-white pb-10">
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
@@ -123,7 +123,7 @@ export default function Biblioteca() {
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Biblioteca de Exercícios
             </h1>
-            <p className="text-[#9bd0a8] text-sm mt-1 max-w-xl">
+            <p className="text-[#8fb4cc] text-sm mt-1 max-w-xl">
               Escolhe a turma e vê os conteúdos, subcategorias e exemplos de exercícios para
               desenvolver com os alunos
             </p>
@@ -136,7 +136,7 @@ export default function Biblioteca() {
             />
             <Button
               onClick={() => setAddOpen(true)}
-              className="h-8 w-full shrink-0 bg-[#2fe06b] font-semibold text-[#062b16] hover:bg-[#2fe06b]/90 sm:w-auto"
+              className="h-8 w-full shrink-0 bg-[#9fd8ff] font-semibold text-[#071c2b] hover:bg-[#9fd8ff]/90 sm:w-auto"
             >
               <Plus className="w-4 h-4 mr-1" />
               Adicionar exercício
@@ -147,7 +147,7 @@ export default function Biblioteca() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="w-10 h-10 border-4 border-[#0d3f22] border-t-[#2fe06b] rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#0f2a3d] border-t-[#9fd8ff] rounded-full animate-spin" />
         </div>
       ) : (
         <>
@@ -156,12 +156,12 @@ export default function Biblioteca() {
           <main className="px-4 sm:px-8 mt-4 max-w-3xl mx-auto w-full">
             {filtersActive ? (
               exercises.length === 0 ? (
-                <p className="text-[#9bd0a8] text-sm py-16 text-center">
+                <p className="text-[#8fb4cc] text-sm py-16 text-center">
                   Sem exercícios com estes filtros.
                 </p>
               ) : (
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-[#9bd0a8] mb-3">
+                  <p className="text-[11px] uppercase tracking-wider text-[#8fb4cc] mb-3">
                     {exercises.length} exercícios encontrados
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -172,7 +172,7 @@ export default function Biblioteca() {
                 </div>
               )
             ) : sections.length === 0 ? (
-              <p className="text-[#9bd0a8] text-sm py-16 text-center">
+              <p className="text-[#8fb4cc] text-sm py-16 text-center">
                 Sem exercícios para esta turma.
               </p>
             ) : (

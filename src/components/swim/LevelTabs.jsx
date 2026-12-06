@@ -12,8 +12,8 @@ export default function LevelTabs({ levels, activeCode, onSelect }) {
               onClick={() => onSelect(level.code)}
               className={`px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? "bg-[#2fe06b] text-[#062b16] shadow-lg shadow-[#2fe06b]/30"
-                  : "bg-[#0d3f22] text-[#d8f0da] hover:bg-[#186a35]"
+                  ? "bg-[#9fd8ff] text-[#071c2b] shadow-lg shadow-[#9fd8ff]/30"
+                  : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
               }`}
             >
               {level.code}

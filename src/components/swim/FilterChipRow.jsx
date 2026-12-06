@@ -12,13 +12,13 @@ export default function FilterChipRow({ items, activeValue, onSelect }) {
               onClick={() => onSelect(item.value)}
               className={`px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? "bg-[#2fe06b] text-[#062b16]"
-                  : "bg-[#0d3f22] text-[#d8f0da] hover:bg-[#186a35]"
+                  ? "bg-[#9fd8ff] text-[#071c2b]"
+                  : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
               }`}
             >
               {item.label}
               {typeof item.count === "number" && (
-                <span className={`ml-2 text-[11px] ${isActive ? "text-[#062b16]/70" : "text-[#9bd0a8]"}`}>
+                <span className={`ml-2 text-[11px] ${isActive ? "text-[#071c2b]/70" : "text-[#8fb4cc]"}`}>
                   {item.count}
                 </span>
               )}

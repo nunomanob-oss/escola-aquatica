@@ -22,8 +22,8 @@ import { SECTION_TEMPLATES } from "./workoutMeta";
 import { saveRecord } from "./offlineQueue";
 import { defaultLevelCode, levelSelectItems } from "./selectLabels";
 
-const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
-const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
+const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
 
 function buildSections(sheet) {
   return SECTION_TEMPLATES.map((template) => {
@@ -100,19 +100,19 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0d3f22] border-[#186a35] text-white sm:max-w-lg">
+      <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-white">
             {sheet ? "Editar ficha de treino" : "Nova ficha de treino"}
           </DialogTitle>
-          <DialogDescription className="text-[#9bd0a8]">
+          <DialogDescription className="text-[#8fb4cc]">
             Aquecimento, técnica, série principal e retorno à calma, com distâncias e descansos.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Título</Label>
+            <Label className="text-[#d6ecf8]">Título</Label>
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -123,7 +123,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Turma</Label>
+              <Label className="text-[#d6ecf8]">Turma</Label>
               <Select items={levelItems} value={levelCode} onValueChange={setLevelCode}>
                 <SelectTrigger className={`${fieldStyles} w-full`}>
                   <SelectValue placeholder="Turma" />
@@ -138,7 +138,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Data</Label>
+              <Label className="text-[#d6ecf8]">Data</Label>
               <Input
                 type="date"
                 value={date}
@@ -149,7 +149,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[#d8f0da]">Frase de foco</Label>
+            <Label className="text-[#d6ecf8]">Frase de foco</Label>
             <Input
               value={focus}
               onChange={(event) => setFocus(event.target.value)}
@@ -159,13 +159,13 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           </div>
 
           {sections.map((section, index) => (
-            <div key={section.title} className="rounded-xl bg-[#062b16] p-3 space-y-2">
+            <div key={section.title} className="rounded-xl bg-[#071c2b] p-3 space-y-2">
               <div className="flex items-center justify-between gap-3">
-                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#2fe06b]">
+                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9fd8ff]">
                   {section.title}
                 </h4>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#9bd0a8]">Descanso</span>
+                  <span className="text-[10px] text-[#8fb4cc]">Descanso</span>
                   <Input
                     value={section.rest}
                     onChange={(event) => patchSection(index, { rest: event.target.value })}
@@ -186,7 +186,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Total (metros)</Label>
+              <Label className="text-[#d6ecf8]">Total (metros)</Label>
               <Input
                 type="number"
                 value={total}
@@ -196,7 +196,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#d8f0da]">Notas</Label>
+              <Label className="text-[#d6ecf8]">Notas</Label>
               <Input
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
@@ -209,7 +209,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           <Button
             onClick={handleSave}
             disabled={!title.trim() || !levelCode || saving}
-            className="w-full bg-[#2fe06b] text-[#062b16] hover:bg-[#2fe06b]/90 font-semibold"
+            className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
           >
             {saving ? "A guardar…" : sheet ? "Guardar alterações" : "Criar ficha"}
           </Button>
