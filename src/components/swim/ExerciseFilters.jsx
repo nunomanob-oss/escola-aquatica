@@ -25,8 +25,8 @@ import {
 import { hasActiveFilters, SOURCE_OPTIONS } from "./libraryQuery";
 
 const ALL = "__all";
-const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
-const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
+const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "glass-strong border-white/10 text-white";
 
 function advancedFilterCount(filters) {
   return ["source", "style", "category", "equipment", "level"].filter((key) => Boolean(filters[key]))
@@ -87,7 +87,7 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
           variant="outline"
           onClick={() => setOpen(true)}
           aria-label="Abrir filtros"
-          className={`relative h-8 shrink-0 gap-1.5 rounded-lg border-[#1a4560] bg-[#0f2a3d] px-2.5 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white ${
+          className={`relative h-8 shrink-0 gap-1.5 rounded-lg border-white/10 glass-strong px-2.5 text-[#d6ecf8] hover:bg-[#1a4560] hover:text-white ${
             activeCount ? "border-[#9fd8ff]/50" : ""
           }`}
         >
@@ -114,7 +114,7 @@ export default function ExerciseFilters({ filters, onChange, onClear }) {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-[#1a4560] bg-[#0f2a3d] text-white sm:max-w-md">
+        <DialogContent className="border-white/10 glass-strong text-white sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-white">Filtros</DialogTitle>
             <DialogDescription className="text-[#8fb4cc]">

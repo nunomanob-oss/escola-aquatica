@@ -103,7 +103,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
           if (!open) onClose();
         }}
       >
-        <DialogContent className="max-h-[88vh] overflow-y-auto bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-2xl">
+        <DialogContent className="max-h-[88vh] overflow-y-auto glass-strong border-white/10 text-white sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-left text-white">{exercise.title}</DialogTitle>
             <DialogDescription className="text-left text-[#8fb4cc]">
@@ -233,7 +233,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
                   return (
                     <span
                       key={item}
-                      className="flex items-center gap-1.5 text-[11px] bg-[#0f2a3d] px-2 py-1 rounded-full text-[#d6ecf8]"
+                      className="flex items-center gap-1.5 text-[11px] glass px-2 py-1 rounded-full text-[#d6ecf8]"
                     >
                       <Icon className="w-3.5 h-3.5 text-[#9fd8ff]" />
                       {item}
@@ -273,7 +273,7 @@ export default function ExerciseDetailDialog({ exercise, onClose, levels, onDupl
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <Button
               onClick={() => setTrainingOpen(true)}
-              className="flex-1 bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+              className="flex-1 glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
             >
               <Plus className="w-4 h-4 mr-1" />
               Adicionar ao Treino

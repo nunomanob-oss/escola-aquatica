@@ -26,7 +26,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
 
   return (
     <li className={branch}>
-      <div className="rounded-lg bg-[#071c2b] p-3">
+      <div className="rounded-lg glass-inset p-3">
         {exercise.image_diagram && (
           <button type="button" onClick={() => onOpen(exercise)} className="block w-full mb-3 rounded-md overflow-hidden">
             <Image src={exercise.image_diagram} alt={exercise.title} className="w-full aspect-video" />
@@ -58,7 +58,7 @@ export function ExampleNode({ exercise, levelCode, inLesson, onToggle, onOpen })
             onClick={() => onToggle(exercise.id)}
             className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-colors ${
               inLesson
-                ? "bg-[#9fd8ff] text-[#071c2b]"
+                ? "glass-chip-on"
                 : "bg-[#1a4560] text-[#d6ecf8] hover:bg-[#9fd8ff]/30"
             }`}
           >
@@ -87,7 +87,7 @@ function ContentNode({ content, examples, levelCode, selectedIds, onToggle, onOp
     <li className={branch}>
       <div
         className={`rounded-xl border transition-colors ${
-          checked ? "bg-[#1a4560] border-[#9fd8ff]/40" : "bg-[#0f2a3d] border-transparent"
+          checked ? "bg-sky-300/15 border-sky-200/40 backdrop-blur-xl" : "glass border-white/10"
         }`}
       >
         <div className="flex items-start gap-3 p-4">

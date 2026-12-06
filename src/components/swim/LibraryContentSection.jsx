@@ -25,7 +25,7 @@ export default function LibraryContentSection({ content, exercises, levels, onOp
 
       {examples.length > 0 && (
         <div
-          className={`rounded-2xl border border-dashed border-[#9fd8ff]/35 bg-[#0f2a3d]/50 p-3 ${
+          className={`rounded-2xl border border-dashed border-[#9fd8ff]/35 bg-white/[0.03] backdrop-blur-md p-3 ${
             program.length > 0 ? "mt-4" : ""
           }`}
         >

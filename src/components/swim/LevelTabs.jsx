@@ -10,10 +10,10 @@ export default function LevelTabs({ levels, activeCode, onSelect }) {
             <button
               key={level.code}
               onClick={() => onSelect(level.code)}
-              className={`px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
+              className={`px-5 py-3 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? "bg-[#9fd8ff] text-[#071c2b] shadow-lg shadow-[#9fd8ff]/30"
-                  : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
+                  ? "glass-chip-on"
+                  : "glass-chip"
               }`}
             >
               {level.code}

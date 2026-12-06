@@ -10,10 +10,10 @@ export default function FilterChipRow({ items, activeValue, onSelect }) {
             <button
               key={item.value}
               onClick={() => onSelect(item.value)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
+              className={`px-4 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? "bg-[#9fd8ff] text-[#071c2b]"
-                  : "bg-[#0f2a3d] text-[#d6ecf8] hover:bg-[#1a4560]"
+                  ? "glass-chip-on"
+                  : "glass-chip"
               }`}
             >
               {item.label}

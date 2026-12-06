@@ -20,8 +20,8 @@ import { toast } from "@/components/ui/use-toast";
 import { appendToSummary } from "./offlineQueue";
 import { defaultLevelCode, levelLabel, levelSelectItems } from "./selectLabels";
 
-const fieldStyles = "bg-[#071c2b] border-[#1a4560] text-white placeholder:text-[#8fb4cc]";
-const menuStyles = "bg-[#0f2a3d] border-[#1a4560] text-white";
+const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
+const menuStyles = "glass-strong border-white/10 text-white";
 
 export default function AddToTrainingDialog({ exercise, open, onOpenChange, levels }) {
   const levelItems = useMemo(() => levelSelectItems(levels), [levels]);
@@ -60,7 +60,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#0f2a3d] border-[#1a4560] text-white sm:max-w-md">
+      <DialogContent className="glass-strong border-white/10 text-white sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Adicionar ao treino</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
@@ -75,7 +75,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
             </p>
             <Button
               onClick={() => onOpenChange(false)}
-              className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+              className="w-full glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
             >
               Fechar
             </Button>
@@ -111,7 +111,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
             <Button
               onClick={handleSave}
               disabled={!levelCode || !date || saving}
-              className="w-full bg-[#9fd8ff] text-[#071c2b] hover:bg-[#9fd8ff]/90 font-semibold"
+              className="w-full glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
             >
               {saving ? "A adicionar…" : "Adicionar ao treino"}
             </Button>

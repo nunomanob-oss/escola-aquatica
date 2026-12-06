@@ -19,7 +19,7 @@ export default function ExerciseFormatBlock({ exercise }) {
         {items.map(([label, value]) => (
           <span
             key={label}
-            className="text-[11px] bg-[#0f2a3d] px-2 py-1 rounded-full text-[#d6ecf8]"
+            className="text-[11px] glass px-2 py-1 rounded-full text-[#d6ecf8]"
           >
             <span className="text-[#8fb4cc]">{label}: </span>
             {value}

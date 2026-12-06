@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { entities } from "@/lib/entities";
 import { Plus } from "lucide-react";
 import AppNav from "@/components/swim/AppNav";
+import PageBackdrop from "@/components/swim/PageBackdrop";
 import FilterChipRow from "@/components/swim/FilterChipRow";
 import LibraryContentSection from "@/components/swim/LibraryContentSection";
 import AddExerciseDialog from "@/components/swim/AddExerciseDialog";
@@ -114,13 +115,15 @@ export default function Biblioteca() {
   };
 
   return (
-    <div className="piscina min-h-screen text-white pb-10">
+    <div className="piscina relative isolate min-h-screen text-white pb-10">
+      <PageBackdrop image="/exercicios/BIB-ALT-001.webp" />
       <AppNav />
 
       <header className="px-4 sm:px-8 pt-6 pb-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 shrink-0">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            <p className="page-eyebrow">Escola Aquática</p>
+            <h1 className="text-3xl sm:text-4xl page-title text-white">
               Biblioteca de Exercícios
             </h1>
             <p className="text-[#8fb4cc] text-sm mt-1 max-w-xl">

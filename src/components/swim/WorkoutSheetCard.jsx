@@ -12,7 +12,7 @@ export default function WorkoutSheetCard({ sheet, onOpen, onEdit, onDelete }) {
   );
 
   return (
-    <div className="rounded-2xl bg-[#0f2a3d] border border-[#1a4560] p-4 flex flex-col">
+    <div className="rounded-3xl glass border border-[#1a4560] p-4 flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-white leading-snug">{sheet.title}</h3>
@@ -38,7 +38,7 @@ export default function WorkoutSheetCard({ sheet, onOpen, onEdit, onDelete }) {
       <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-[#1a4560]">
         <button
           onClick={onOpen}
-          className={`${actionStyles} bg-[#9fd8ff] text-[#071c2b] font-semibold hover:bg-[#9fd8ff]/90`}
+          className={`${actionStyles} glass-chip-on font-semibold hover:bg-[#9fd8ff]/90`}
         >
           <Printer className="w-3.5 h-3.5" />
           Ver e imprimir

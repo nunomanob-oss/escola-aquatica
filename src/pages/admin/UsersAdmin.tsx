@@ -80,7 +80,7 @@ export default function UsersAdmin({ currentUserId }: { currentUserId: string })
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-3xl border border-white/10 glass">
         <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_auto_auto_auto] gap-3 border-b border-border px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground md:grid">
           <span>Nome</span>
           <span>Email</span>
