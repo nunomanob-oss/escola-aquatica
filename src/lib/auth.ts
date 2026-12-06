@@ -2,7 +2,9 @@ import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { and, eq } from 'drizzle-orm'
 import { db, schema } from '@/db'
+import { sendMail } from '@/server/mailer'
 
 const google =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -26,15 +28,32 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     // Sem sessão após registo: a conta fica pendente de aprovação.
     autoSignIn: false,
-    // A recuperação de palavra-passe precisa de um serviço de email (ainda não ligado).
-    // O link dá acesso à conta, por isso só aparece no terminal em desenvolvimento;
-    // em produção regista-se apenas o pedido, sem o link.
+    // Só entra quem confirmou o email (as contas Google já vêm confirmadas).
+    requireEmailVerification: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
     sendResetPassword: async ({ user, url }) => {
-      if (process.env.NODE_ENV === 'production') {
-        console.info(`[auth] pedido de reposição de palavra-passe (${user.id}); serviço de email por configurar`)
-        return
-      }
-      console.info(`[auth] (dev) reposição de palavra-passe para ${user.email}: ${url}`)
+      await sendMail({
+        to: user.email,
+        subject: 'Repor a palavra-passe — Escola Aquática',
+        intro: `Olá ${user.name || ''},\n\nRecebemos um pedido para repor a palavra-passe da tua conta.`.trim(),
+        action: { label: 'Escolher nova palavra-passe', url },
+        outro: 'O link é válido durante 1 hora. Se não foste tu a pedir, ignora este email.',
+      })
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    // Se alguém tentar entrar sem ter confirmado, recebe um link novo.
+    sendOnSignIn: true,
+    expiresIn: 24 * 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendMail({
+        to: user.email,
+        subject: 'Confirma o teu email — Escola Aquática',
+        intro: `Olá ${user.name || ''},\n\nConfirma que este email é teu para ativar a conta na Escola Aquática. Depois de confirmares, um administrador aprova o acesso.`.trim(),
+        action: { label: 'Confirmar email', url },
+        outro: 'O link é válido durante 24 horas. Se não criaste esta conta, ignora este email.',
+      })
     },
   },
   socialProviders: google,
@@ -76,7 +95,30 @@ export const auth = betterAuth({
   hooks: {
     after: createAuthMiddleware(async (ctx) => {
       if (!ctx.path.startsWith('/sign-up')) return
-      console.info(`[auth] nova conta pendente de aprovação: ${ctx.body?.email ?? '(sem email)'}`)
+      const email = typeof ctx.body?.email === 'string' ? ctx.body.email : ''
+      console.info('[auth] nova conta pendente de aprovação')
+      if (!email) return
+      // Só avisa se a conta foi mesmo criada agora (um email repetido não cria nada).
+      const [created] = await db
+        .select({ approved: schema.user.approved, createdAt: schema.user.createdAt })
+        .from(schema.user)
+        .where(eq(schema.user.email, email.toLowerCase()))
+        .limit(1)
+      if (!created || created.approved || Date.now() - created.createdAt.getTime() > 60_000) return
+      // Avisa os administradores para aprovarem a conta.
+      const admins = await db
+        .select({ email: schema.user.email })
+        .from(schema.user)
+        .where(and(eq(schema.user.role, 'admin'), eq(schema.user.approved, true)))
+      const base = process.env.BETTER_AUTH_URL || ''
+      for (const admin of admins) {
+        await sendMail({
+          to: admin.email,
+          subject: 'Nova conta por aprovar — Escola Aquática',
+          intro: `${email} criou uma conta e aguarda aprovação.`,
+          action: base ? { label: 'Ver contas', url: `${base}/admin/utilizadores` } : undefined,
+        })
+      }
     }),
   },
   plugins: [tanstackStartCookies()],

@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { LogIn, Loader2 } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { signIn } from '@/lib/auth-client'
+import { authClient, signIn } from '@/lib/auth-client'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -13,17 +13,47 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState('')
+
+  // Regresso do link de confirmação do email (?verificado=1 ou ?error=...).
+  // O Better Auth também volta a este endereço depois de entrar: se já há sessão, segue para a app.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('verificado')) return
+    const linkError = params.get('error')
+    window.history.replaceState(null, '', window.location.pathname)
+    void authClient.getSession().then(({ data }) => {
+      if (data?.session) {
+        void navigate({ to: '/niveis' })
+        return
+      }
+      if (linkError) {
+        setError(
+          linkError === 'TOKEN_EXPIRED'
+            ? 'O link de confirmação expirou. Tenta entrar para receberes um novo.'
+            : 'O link de confirmação não é válido. Tenta entrar para receberes um novo.',
+        )
+      } else {
+        setNotice('Email confirmado. Assim que um administrador aprovar a conta, já podes entrar.')
+      }
+    })
+  }, [navigate])
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setError('')
+    setNotice('')
     setLoading(true)
-    const { error: signInError } = await signIn.email({ email, password })
+    const { error: signInError } = await signIn.email({ email, password, callbackURL: '/login?verificado=1' })
     setLoading(false)
     if (signInError) {
       const pending =
         signInError.code === 'ACCOUNT_PENDING_APPROVAL' ||
         /aguarda aprovação/i.test(signInError.message || '')
+      if (signInError.code === 'EMAIL_NOT_VERIFIED') {
+        setError('Ainda não confirmaste o teu email. Enviámos-te um link novo; abre-o e depois volta a entrar.')
+        return
+      }
       setError(
         pending
           ? 'A tua conta aguarda aprovação de um administrador.'
@@ -48,6 +78,7 @@ export default function Login() {
         </>
       }
     >
+      {notice && <div className="mb-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-200">{notice}</div>}
       {error && <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

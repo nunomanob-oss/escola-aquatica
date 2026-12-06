@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { sendMail } from './mailer'
 import { UserError, safely } from './errors'
 
 const server = () =>
@@ -72,7 +73,7 @@ export const setUserApproved = createServerFn({ method: 'POST' })
 
     const { db, schema } = await server()
     const [existing] = await db
-      .select({ id: schema.user.id, email: schema.user.email })
+      .select({ id: schema.user.id, email: schema.user.email, name: schema.user.name, approved: schema.user.approved })
       .from(schema.user)
       .where(eq(schema.user.id, data.userId))
       .limit(1)
@@ -86,6 +87,16 @@ export const setUserApproved = createServerFn({ method: 'POST' })
 
     if (!data.approved) {
       await db.delete(schema.session).where(eq(schema.session.userId, data.userId))
+    }
+
+    if (data.approved && !existing.approved) {
+      const base = process.env.BETTER_AUTH_URL || ''
+      await sendMail({
+        to: existing.email,
+        subject: 'A tua conta foi aprovada — Escola Aquática',
+        intro: `Olá ${existing.name || ''},\n\nA tua conta na Escola Aquática foi aprovada. Já podes entrar.`.trim(),
+        action: base ? { label: 'Entrar', url: `${base}/login` } : undefined,
+      })
     }
 
     return {

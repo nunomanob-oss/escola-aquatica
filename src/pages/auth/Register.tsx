@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
-import { UserPlus, Loader2, Clock } from 'lucide-react'
+import { UserPlus, Loader2, MailCheck } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,7 +24,7 @@ export default function Register() {
       return
     }
     setLoading(true)
-    const { error: signUpError } = await signUp.email({ name, email, password })
+    const { error: signUpError } = await signUp.email({ name, email, password, callbackURL: '/login?verificado=1' })
     setLoading(false)
     if (signUpError) {
       setError(signUpError.message || 'Não foi possível criar a conta')
@@ -36,9 +36,9 @@ export default function Register() {
   if (pendingApproval) {
     return (
       <AuthLayout
-        icon={Clock}
+        icon={MailCheck}
         title="Conta criada"
-        subtitle="Aguarda a aprovação de um administrador"
+        subtitle="Confirma o teu email"
         footer={
           <Link to="/login" className="font-medium text-[#9fd8ff] hover:underline">
             Voltar para entrar
@@ -47,8 +47,11 @@ export default function Register() {
       >
         <p className="text-center text-sm text-[#d6ecf8]">{`${email}`}</p>
         <p className="mt-3 text-center text-sm">
-          A tua conta foi criada, mas ainda não podes entrar. Um administrador tem de a aprovar
-          antes de poderes usar a aplicação.
+          Enviámos-te um email com um link para confirmares o endereço. Depois de confirmares, um
+          administrador aprova a conta e recebes outro email a dizer que já podes entrar.
+        </p>
+        <p className="mt-3 text-center text-xs text-[#9fb8c8]">
+          Não chegou? Vê a pasta de spam ou tenta entrar: enviamos um link novo.
         </p>
       </AuthLayout>
     )
