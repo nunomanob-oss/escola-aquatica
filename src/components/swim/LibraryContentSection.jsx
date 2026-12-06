@@ -37,7 +37,11 @@ export default function LibraryContentSection({ content, exercises, levels, onOp
               {examples.length} exemplos
             </span>
           </div>
-          <LibraryExerciseGroups exercises={examples} onOpenExercise={onOpenExercise} />
+          <LibraryExerciseGroups
+            exercises={examples}
+            onOpenExercise={onOpenExercise}
+            levels={levels}
+          />
         </div>
       )}
     </section>

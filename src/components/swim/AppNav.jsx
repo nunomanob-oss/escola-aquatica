@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, ClipboardList, Layers, LogOut } from "lucide-react";
-import { signOut } from "@/lib/auth-client";
+import { BookOpen, ClipboardList, Layers, LogOut, Shield } from "lucide-react";
+import { signOut, useSession } from "@/lib/auth-client";
 
 const base = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors";
 const active = `${base} bg-[#2fe06b] text-[#062b16]`;
@@ -10,6 +10,8 @@ const logoutBtn = `${base} bg-[#0d3f22] text-[#9bd0a8] hover:bg-[#186a35] hover:
 
 export default function AppNav() {
   const navigate = useNavigate();
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "admin";
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -33,6 +35,12 @@ export default function AppNav() {
         <ClipboardList className="w-4 h-4" />
         Aulas
       </Link>
+      {isAdmin ? (
+        <Link to="/admin/utilizadores" className={inactive} activeProps={{ className: active }}>
+          <Shield className="w-4 h-4" />
+          Admin
+        </Link>
+      ) : null}
       <button
         type="button"
         onClick={handleLogout}
