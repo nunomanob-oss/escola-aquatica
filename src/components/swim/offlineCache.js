@@ -35,10 +35,17 @@ export function removeCache(key) {
   }
 }
 
-// Erros de rede: sem `status`, ou status 0 (pedido não chegou ao servidor).
+// Erros de rede: o pedido não chegou ao servidor (sem ligação, fetch falhou, status 0).
+// Recusas do servidor (sem permissão, registo não encontrado…) chegam com mensagem e não
+// são erros de rede: não vão para a fila offline, para o utilizador ver logo o aviso.
+const NETWORK_MESSAGE = /failed to fetch|networkerror|network request failed|load failed|fetch failed|err_internet|timeout/i;
+
 export function isNetworkError(error) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
-  return !error || error.status === undefined || error.status === null || error.status === 0;
+  if (!error) return true;
+  if (error.status === 0) return true;
+  if (typeof error.status === "number") return false;
+  return error instanceof TypeError || NETWORK_MESSAGE.test(String(error.message || ""));
 }
 
 export function isOffline() {

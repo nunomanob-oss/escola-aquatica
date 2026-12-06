@@ -1,11 +1,18 @@
 import React from "react";
 import { CalendarDays, Pencil, Printer, Trash2 } from "lucide-react";
 import { formatSheetDate } from "./workoutMeta";
+import { useSession } from "@/lib/auth-client";
 
 const actionStyles =
   "flex items-center gap-1.5 text-[11px] px-2.5 py-1.5 rounded-lg transition-colors";
 
+// Editar/apagar só aparece ao autor da ficha (ou ao admin); fichas ainda por enviar são do próprio.
 export default function WorkoutSheetCard({ sheet, onOpen, onEdit, onDelete }) {
+  const { data: session } = useSession();
+  const user = session?.user;
+  const isLocal = typeof sheet.id === "string" && sheet.id.startsWith("local-");
+  const canEdit = isLocal || user?.role === "admin" || (Boolean(sheet.created_by_id) && sheet.created_by_id === user?.id);
+
   const series = (sheet.sections || []).reduce(
     (total, section) => total + (section.items || []).length,
     0
@@ -43,6 +50,8 @@ export default function WorkoutSheetCard({ sheet, onOpen, onEdit, onDelete }) {
           <Printer className="w-3.5 h-3.5" />
           Ver e imprimir
         </button>
+        {canEdit && (
+        <>
         <button
           onClick={onEdit}
           className={`${actionStyles} text-[#d6ecf8] bg-white/5 hover:bg-white/10`}
@@ -57,6 +66,8 @@ export default function WorkoutSheetCard({ sheet, onOpen, onEdit, onDelete }) {
           <Trash2 className="w-3.5 h-3.5" />
           Apagar
         </button>
+        </>
+        )}
       </div>
     </div>
   );

@@ -26,9 +26,15 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     // Sem sessão após registo: a conta fica pendente de aprovação.
     autoSignIn: false,
-    // A recuperação de palavra-passe precisa de um serviço de email; por agora o link vai para o log.
+    // A recuperação de palavra-passe precisa de um serviço de email (ainda não ligado).
+    // O link dá acesso à conta, por isso só aparece no terminal em desenvolvimento;
+    // em produção regista-se apenas o pedido, sem o link.
     sendResetPassword: async ({ user, url }) => {
-      console.info(`[auth] reposição de palavra-passe para ${user.email}: ${url}`)
+      if (process.env.NODE_ENV === 'production') {
+        console.info(`[auth] pedido de reposição de palavra-passe (${user.id}); serviço de email por configurar`)
+        return
+      }
+      console.info(`[auth] (dev) reposição de palavra-passe para ${user.email}: ${url}`)
     },
   },
   socialProviders: google,

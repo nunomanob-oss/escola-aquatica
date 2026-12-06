@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { UserError, safely } from './errors'
 
 const server = () =>
   Promise.all([import('@/db'), import('@/lib/auth')]).then(([d, a]) => ({
@@ -13,10 +14,10 @@ const server = () =>
 async function requireAdmin() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) throw new Error('Não autenticado')
+  if (!session) throw new UserError('Não autenticado')
   const user = session.user as { id: string; role?: string; approved?: boolean }
-  if (user.approved === false) throw new Error('Conta pendente de aprovação')
-  if (user.role !== 'admin') throw new Error('Sem permissão de administrador')
+  if (user.approved === false) throw new UserError('Conta pendente de aprovação')
+  if (user.role !== 'admin') throw new UserError('Sem permissão de administrador')
   return user
 }
 
@@ -29,7 +30,7 @@ export type AdminUserRow = {
   createdAt: string
 }
 
-export const listAdminUsers = createServerFn({ method: 'GET' }).handler(async () => {
+export const listAdminUsers = createServerFn({ method: 'GET' }).handler(() => safely('listAdminUsers', async () => {
   await requireAdmin()
   const { db, schema } = await server()
   const rows = await db
@@ -54,7 +55,7 @@ export const listAdminUsers = createServerFn({ method: 'GET' }).handler(async ()
       createdAt: row.createdAt.toISOString(),
     }),
   )
-})
+}))
 
 const setApprovedInput = z.object({
   userId: z.string().min(1),
@@ -63,10 +64,10 @@ const setApprovedInput = z.object({
 
 export const setUserApproved = createServerFn({ method: 'POST' })
   .validator(setApprovedInput)
-  .handler(async ({ data }) => {
+  .handler(({ data }) => safely('setUserApproved', async () => {
     const admin = await requireAdmin()
     if (data.userId === admin.id && data.approved === false) {
-      throw new Error('Não podes revogar o acesso da tua própria conta')
+      throw new UserError('Não podes revogar o acesso da tua própria conta')
     }
 
     const { db, schema } = await server()
@@ -76,7 +77,7 @@ export const setUserApproved = createServerFn({ method: 'POST' })
       .where(eq(schema.user.id, data.userId))
       .limit(1)
 
-    if (!existing) throw new Error('Utilizador não encontrado')
+    if (!existing) throw new UserError('Utilizador não encontrado')
 
     await db
       .update(schema.user)
@@ -92,4 +93,4 @@ export const setUserApproved = createServerFn({ method: 'POST' })
       email: existing.email,
       approved: data.approved,
     }
-  })
+  }))

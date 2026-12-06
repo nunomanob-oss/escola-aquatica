@@ -1,6 +1,7 @@
 // Fila de escrita offline para fichas de treino (WorkoutSheet) e sumários (ClassSummary).
 // Sem rede, as operações ficam guardadas no dispositivo e são enviadas quando a ligação volta.
 import { entities } from "@/lib/entities";
+import { authClient } from "@/lib/auth-client";
 import { isNetworkError, isOffline, readCache, writeCache } from "./offlineCache";
 
 const QUEUE_KEY = "swim_pending_writes";
@@ -21,8 +22,11 @@ function enqueue(entry) {
 }
 
 async function appendSummaryRemote({ date, level_id, exercise_id }) {
-  const res = await entities.ClassSummary.filter({ date, level_id }, { limit: 1 });
-  const current = (Array.isArray(res) ? res : res.items || [])[0];
+  // Só o sumário do próprio professor: os de outros colegas não podem ser alterados.
+  const session = await authClient.getSession().catch(() => null);
+  const me = session?.data?.user?.id;
+  const res = await entities.ClassSummary.filter({ date, level_id }, { limit: 50 });
+  const current = (Array.isArray(res) ? res : res.items || []).find((s) => me && s.created_by_id === me);
   if (current) {
     const ids = new Set(current.exercise_ids || []);
     ids.add(exercise_id);

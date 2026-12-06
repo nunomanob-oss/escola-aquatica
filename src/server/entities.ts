@@ -4,6 +4,7 @@ import { and, asc, desc, eq, getTableColumns, type SQL } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import * as schema from '@/db/schema'
+import { UserError, safely } from './errors'
 
 // O servidor (base de dados e auth) só é carregado dentro das funções de servidor,
 // para não entrar no bundle do browser.
@@ -46,11 +47,30 @@ function toColumns(table: PgTable, data: Record<string, unknown>) {
 async function currentUser() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) throw new Error('Não autenticado')
+  if (!session) throw new UserError('Não autenticado')
   if ((session.user as { approved?: boolean }).approved === false) {
-    throw new Error('Conta pendente de aprovação')
+    throw new UserError('Conta pendente de aprovação')
   }
-  return session.user
+  return session.user as typeof session.user & { role?: string }
+}
+
+// Cada professor só altera ou apaga o que criou; o admin pode tudo.
+// Registos sem autor (biblioteca técnica e exemplos do programa CFP) só o admin altera.
+function canModify(existing: { createdById?: string | null }, user: { id: string; role?: string }) {
+  if (user.role === 'admin') return true
+  return Boolean(existing.createdById) && existing.createdById === user.id
+}
+
+const DENIED: Record<string, string> = {
+  Exercise: 'Só podes alterar ou apagar os exercícios que criaste.',
+  WorkoutSheet: 'Só podes alterar ou apagar as fichas que criaste.',
+  ClassSummary: 'Só podes alterar ou apagar os sumários que criaste.',
+}
+
+// Um professor não pode fazer passar um exercício seu por um do programa do clube ou da biblioteca.
+function guardExerciseFields(values: Record<string, unknown>, user: { role?: string }) {
+  if (user.role === 'admin') return values
+  return { ...values, isCustom: true, source: null }
 }
 
 const listInput = z.object({
@@ -63,7 +83,7 @@ const listInput = z.object({
 
 export const entityList = createServerFn({ method: 'GET' })
   .validator(listInput)
-  .handler(async ({ data }) => {
+  .handler(({ data }) => safely('entityList', async () => {
     await currentUser()
     const { db } = await server()
     const table = TABLES[data.entity] as PgTable & Record<string, any>
@@ -87,7 +107,7 @@ export const entityList = createServerFn({ method: 'GET' })
       .limit(data.limit)
 
     return rows.map((row) => toApi(row))
-  })
+  }))
 
 const writeInput = z.object({
   entity: z.enum(['Exercise', 'WorkoutSheet', 'ClassSummary']),
@@ -96,20 +116,23 @@ const writeInput = z.object({
   data: z.record(z.string(), z.unknown()).default({}),
 })
 
-// Escrita: qualquer utilizador autenticado cria; alterar/apagar fichas só o autor ou um admin.
+// Escrita: qualquer utilizador aprovado cria; alterar/apagar só o autor (ou um admin).
 export const entityWrite = createServerFn({ method: 'POST' })
   .validator(writeInput)
-  .handler(async ({ data }) => {
+  .handler(({ data }) => safely('entityWrite', async () => {
     const user = await currentUser()
     const { db } = await server()
     const table = TABLES[data.entity] as PgTable & Record<string, any>
     const columns = getTableColumns(table) as Record<string, any>
 
+    const values =
+      data.entity === 'Exercise' ? guardExerciseFields(toColumns(table, data.data), user) : toColumns(table, data.data)
+
     if (data.op === 'create') {
       const [row] = await db
         .insert(table)
         .values({
-          ...toColumns(table, data.data),
+          ...values,
           id: crypto.randomUUID(),
           createdById: user.id,
         } as never)
@@ -117,15 +140,11 @@ export const entityWrite = createServerFn({ method: 'POST' })
       return toApi(row)
     }
 
-    if (!data.id) throw new Error('Falta o id do registo')
+    if (!data.id) throw new UserError('Falta o id do registo')
     const idColumn = columns.id
     const [existing] = await db.select().from(table).where(eq(idColumn, data.id)).limit(1)
-    if (!existing) throw new Error('Registo não encontrado')
-
-    if (data.entity === 'WorkoutSheet') {
-      const isOwner = existing.createdById === user.id
-      if (!isOwner && user.role !== 'admin') throw new Error('Sem permissão para alterar esta ficha')
-    }
+    if (!existing) throw new UserError('Registo não encontrado')
+    if (!canModify(existing, user)) throw new UserError(DENIED[data.entity])
 
     if (data.op === 'delete') {
       await db.delete(table).where(eq(idColumn, data.id))
@@ -134,8 +153,8 @@ export const entityWrite = createServerFn({ method: 'POST' })
 
     const [row] = await db
       .update(table)
-      .set({ ...toColumns(table, data.data), updatedAt: new Date() } as never)
+      .set({ ...values, updatedAt: new Date() } as never)
       .where(eq(idColumn, data.id))
       .returning()
     return toApi(row)
-  })
+  }))

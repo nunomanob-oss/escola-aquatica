@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { levelSelectItems, toSelectItems } from "./selectLabels";
+import { toast } from "@/components/ui/use-toast";
 
 const ALL_LEVEL = "ALL";
 const NEW_SUB = "__new";
@@ -34,7 +35,9 @@ const PERIODS = [
 const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
 const menuStyles = "glass-strong border-white/10 text-white";
 
-export default function AddExerciseDialog({ open, onOpenChange, contents, levels, onCreated }) {
+// Criar um exercício novo ou, com `exercise`, editar um exercício do próprio professor.
+export default function AddExerciseDialog({ open, onOpenChange, contents, levels, onCreated, exercise = null, onSaved }) {
+  const editing = Boolean(exercise);
   const [levelId, setLevelId] = useState(ALL_LEVEL);
   const [content, setContent] = useState(contents[0] || "");
   const [subcategories, setSubcategories] = useState([]);
@@ -45,23 +48,29 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
   const [saving, setSaving] = useState(false);
 
   const levelItems = levelSelectItems(levels, { includeAll: true, allValue: ALL_LEVEL });
-  const contentItems = toSelectItems(contents);
+  const contentList =
+    exercise?.content && !contents.includes(exercise.content) ? [exercise.content, ...contents] : contents;
+  const contentItems = toSelectItems(contentList);
   const periodItems = toSelectItems(PERIODS);
   const subcategoryItems = [
     { value: NONE_SUB, label: "Sem subcategoria" },
-    ...toSelectItems(subcategories),
+    ...toSelectItems(
+      exercise?.subcategory && !subcategories.includes(exercise.subcategory)
+        ? [exercise.subcategory, ...subcategories]
+        : subcategories
+    ),
     { value: NEW_SUB, label: "Nova subcategoria…" },
   ];
 
   useEffect(() => {
     if (!open) return;
-    setLevelId(ALL_LEVEL);
-    setContent(contents[0] || "");
-    setSubcategory(NONE_SUB);
+    setLevelId(exercise?.level_id || ALL_LEVEL);
+    setContent(exercise?.content || contents[0] || "");
+    setSubcategory(exercise?.subcategory || NONE_SUB);
     setNewSubcategory("");
-    setTitle("");
-    setPeriodType("FULL_YEAR");
-  }, [open, contents]);
+    setTitle(exercise?.title || "");
+    setPeriodType(exercise?.period_type || "FULL_YEAR");
+  }, [open, contents, exercise]);
 
   useEffect(() => {
     if (!open || !content) return;
@@ -82,33 +91,47 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
     if (!canSave) return;
     setSaving(true);
     const period = PERIODS.find((p) => p.value === periodType);
-    const exercise = await entities.Exercise.create({
+    const fields = {
       level_id: levelId,
       content,
       subcategory:
         subcategory === NEW_SUB
-          ? newSubcategory.trim() || undefined
+          ? newSubcategory.trim() || null
           : subcategory === NONE_SUB
-            ? undefined
-            : subcategory || undefined,
+            ? null
+            : subcategory || null,
       title: title.trim(),
       period_type: periodType,
-      period_label: period ? period.label : undefined,
+      period_label: period ? period.label : null,
       is_example: levelId === ALL_LEVEL,
       is_custom: true,
-    });
-    setSaving(false);
-    onOpenChange(false);
-    onCreated(exercise);
+    };
+    try {
+      if (editing) {
+        const saved = await entities.Exercise.update(exercise.id, fields);
+        onOpenChange(false);
+        onSaved?.(saved);
+      } else {
+        const created = await entities.Exercise.create(fields);
+        onOpenChange(false);
+        onCreated?.(created);
+      }
+    } catch (error) {
+      toast({ title: error?.message || "Não foi possível guardar o exercício.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto glass-strong border-white/10 text-white">
         <DialogHeader>
-          <DialogTitle className="text-white">Adicionar exercício</DialogTitle>
+          <DialogTitle className="text-white">{editing ? "Editar exercício" : "Adicionar exercício"}</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
-            Escolhe a turma e o conteúdo para o exercício ficar na tua biblioteca.
+            {editing
+              ? "Só tu (e o admin) podes alterar este exercício."
+              : "Escolhe a turma e o conteúdo para o exercício ficar na tua biblioteca."}
           </DialogDescription>
         </DialogHeader>
 
