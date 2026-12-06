@@ -27,6 +27,22 @@ export function ropeColor(i, ropes) {
   return "yellow";
 }
 
+// Cor da touca de cada nível (esquema do clube); Avançado é verde.
+export const CAP_COLORS = {
+  "Bebés 1": "#f06bb4", // rosa
+  "Bebés 2": "#9fc3ef", // azul bebé
+  A1: "#ffffff", // branca
+  "A1+": "#ffe11a", // amarela
+  A2: "#ff8a1c", // laranja
+  "A2+": "#e8211f", // vermelha
+  B1: "#9a9a9a", // cinzenta
+  B2: "#3f6fd6", // azul
+  C: "#13285a", // azul escura
+  D: "#111111", // preta
+  "Avançado": "#2fa84f", // verde
+};
+export const capColor = (code) => CAP_COLORS[code] || "#1B3A5C";
+
 export function laneGeometry(count) {
   const inner = WID - WALL * 2;
   const lane = inner / Math.max(1, count);
@@ -158,9 +174,8 @@ function Stroke({ side, u }) {
   );
 }
 
-function Swimmer({ x, y, size, active, label, onClick }) {
+function Swimmer({ x, y, size, active, label, onClick, cap }) {
   const u = size;
-  const cap = active ? "#7fd4ff" : "#1B3A5C";
   return (
     <g transform={`translate(${x} ${y})`} className="piscina-swimmer cursor-pointer" onClick={onClick} role="button" aria-label={label}>
       {/* esteira e bolhas */}
@@ -188,7 +203,7 @@ function Swimmer({ x, y, size, active, label, onClick }) {
       <path d={`M${-1.4 * u} ${-0.5 * u} L${-1.4 * u} ${0.5 * u}`} stroke="#e23b3b" strokeWidth={0.18 * u} strokeLinecap="round" opacity="0.8" />
 
       {/* cabeça: touca e elástico dos óculos */}
-      <ellipse cx={1.65 * u} cy="0" rx={0.82 * u} ry={0.7 * u} fill={cap} stroke="#e6f6ff" strokeWidth={active ? 1.4 : 0.8} />
+      <ellipse cx={1.65 * u} cy="0" rx={0.82 * u} ry={0.7 * u} fill={cap} stroke={active ? "#ffffff" : "#0b1620"} strokeOpacity={active ? 1 : 0.45} strokeWidth={active ? 1.6 : 0.8} />
       <path d={`M${2 * u} ${-0.68 * u} Q${1.75 * u} 0 ${2 * u} ${0.68 * u}`} stroke="#0b1620" strokeWidth={0.16 * u} fill="none" opacity="0.7" />
       <ellipse cx={1.25 * u} cy={-0.2 * u} rx={0.28 * u} ry={0.14 * u} fill="#ffffff" opacity="0.35" />
     </g>
@@ -215,6 +230,7 @@ export default function PoolScene({ lanes, selected, onSelect, vertical, metric,
               size={swimmerSize}
               active={i === selected}
               label={`Nadador da pista ${l.code}`}
+              cap={capColor(l.code)}
               onClick={() => onSelect(i)}
             />
           ))}
@@ -251,6 +267,7 @@ export default function PoolScene({ lanes, selected, onSelect, vertical, metric,
             aria-label={`Pista ${l.code}: ${formatMetric(l, metric)}`}
           >
             {isOn && !vertical && <Check className="w-3 h-3" />}
+            <span className="w-2 h-2 rounded-full border border-black/30 shrink-0" style={{ background: capColor(l.code) }} aria-hidden="true" />
             <span>{vertical ? shortCode(l.code) : l.code}</span>
             {!vertical && <span className={isOn ? "text-[#06243a]/70" : "text-sky-100/60"}>· {formatMetric(l, metric)}</span>}
           </button>
