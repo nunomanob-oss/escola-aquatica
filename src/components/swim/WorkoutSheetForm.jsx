@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { SECTION_TEMPLATES } from "./workoutMeta";
 import { saveRecord } from "./offlineQueue";
+import { defaultLevelCode, levelSelectItems } from "./selectLabels";
 
 const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
 const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
@@ -36,6 +37,7 @@ function buildSections(sheet) {
 }
 
 export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, onSaved }) {
+  const levelItems = levelSelectItems(levels);
   const [title, setTitle] = useState("");
   const [levelCode, setLevelCode] = useState("");
   const [date, setDate] = useState("");
@@ -48,7 +50,7 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
   useEffect(() => {
     if (!open) return;
     setTitle(sheet?.title || "");
-    setLevelCode(sheet?.level_id || levels[0]?.code || "");
+    setLevelCode(defaultLevelCode(levels, sheet?.level_id));
     setDate(sheet?.session_date || new Date().toISOString().slice(0, 10));
     setFocus(sheet?.focus || "");
     setTotal(sheet?.total_distance != null ? String(sheet.total_distance) : "");
@@ -122,15 +124,14 @@ export default function WorkoutSheetForm({ open, onOpenChange, levels, sheet, on
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-[#d8f0da]">Turma</Label>
-              <Select value={levelCode} onValueChange={setLevelCode}>
-                <SelectTrigger className={fieldStyles}>
+              <Select items={levelItems} value={levelCode} onValueChange={setLevelCode}>
+                <SelectTrigger className={`${fieldStyles} w-full`}>
                   <SelectValue placeholder="Turma" />
                 </SelectTrigger>
                 <SelectContent className={menuStyles}>
-                  {levels.map((level) => (
-                    <SelectItem key={level.code} value={level.code}>
-                      {level.code}
-                      {level.name ? ` · ${level.name}` : ""}
+                  {levelItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,15 +18,28 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { appendToSummary } from "./offlineQueue";
+import { defaultLevelCode, levelLabel, levelSelectItems } from "./selectLabels";
 
 const fieldStyles = "bg-[#062b16] border-[#186a35] text-white placeholder:text-[#9bd0a8]";
 const menuStyles = "bg-[#0d3f22] border-[#186a35] text-white";
 
 export default function AddToTrainingDialog({ exercise, open, onOpenChange, levels }) {
-  const [levelCode, setLevelCode] = useState(exercise.level_id || levels[0]?.code || "");
+  const levelItems = useMemo(() => levelSelectItems(levels), [levels]);
+  const [levelCode, setLevelCode] = useState(() => defaultLevelCode(levels, exercise.level_id));
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setLevelCode(defaultLevelCode(levels, exercise.level_id));
+    setDate(new Date().toISOString().slice(0, 10));
+    setSaving(false);
+    setSaved(false);
+  }, [open, exercise.level_id, exercise.id, levels]);
+
+  const selectedLevel = levels.find((level) => level.code === levelCode);
+  const selectedLabel = levelLabel(selectedLevel) || levelCode;
 
   const handleSave = async () => {
     if (!levelCode || !date) return;
@@ -58,7 +71,7 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
         {saved ? (
           <div className="space-y-3">
             <p className="text-sm text-[#d8f0da]">
-              Exercício adicionado ao treino da turma <strong>{levelCode}</strong> em {date}.
+              Exercício adicionado ao treino da turma <strong>{selectedLabel}</strong> em {date}.
             </p>
             <Button
               onClick={() => onOpenChange(false)}
@@ -71,15 +84,14 @@ export default function AddToTrainingDialog({ exercise, open, onOpenChange, leve
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[#d8f0da]">Turma</Label>
-              <Select value={levelCode} onValueChange={setLevelCode}>
-                <SelectTrigger className={fieldStyles}>
+              <Select items={levelItems} value={levelCode} onValueChange={setLevelCode}>
+                <SelectTrigger className={`${fieldStyles} w-full`}>
                   <SelectValue placeholder="Escolhe a turma" />
                 </SelectTrigger>
                 <SelectContent className={menuStyles}>
-                  {levels.map((level) => (
-                    <SelectItem key={level.code} value={level.code}>
-                      {level.code}
-                      {level.name ? ` · ${level.name}` : ""}
+                  {levelItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

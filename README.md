@@ -67,7 +67,7 @@ Abre [http://localhost:3000](http://localhost:3000) e entra com uma conta de dem
 | `instrutor@escola.local` | `instrutor123` | instrutor (`user`) |
 | `admin@escola.local`     | `admin1234`    | admin              |
 
-Também podes criar conta nova em **Registar** — não precisa de email real (não há verificação por email).
+Também podes criar conta nova em **Registar** — não precisa de email real (não há verificação por email). Contas novas ficam **pendentes**: só entram depois de um admin as aprovar em **Admin → Utilizadores** (`/admin/utilizadores`).
 
 ### Dias seguintes
 
@@ -109,6 +109,7 @@ Todos os scripts definidos em `package.json`:
 | `npm run db:seed`     | Carrega níveis, conteúdos por nível e a biblioteca de exercícios. É idempotente: podes correr outra vez sem duplicar dados (níveis e conteúdos são atualizados a partir do JSON). |
 | `npm run db:reset`    | Apaga todos os dados da base, volta a aplicar as migrações e corre o seed do zero.                                                                                                 |
 | `npm run db:demo`     | Cria sumários e fichas de treino de exemplo (para ver Aulas preenchida). `npm run db:demo -- --limpar` apaga só esses exemplos. |
+| `npm run db:approve`  | Alternativa CLI à UI de admin: `npm run db:approve -- --list` lista; `npm run db:approve -- email@…` aprova; `--revoke email@…` revoga. |
 | `npm run db:studio`   | Abre o Drizzle Studio (UI no browser) para inspecionar e editar dados na base.                                                                                                    |
 
 ### Conteúdos por nível (fora do `package.json`)

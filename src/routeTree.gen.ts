@@ -15,12 +15,15 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedAulasRouteImport } from './routes/_authed/aulas'
 import { Route as AuthedBibliotecaRouteImport } from './routes/_authed/biblioteca'
 import { Route as AuthedNiveisRouteImport } from './routes/_authed/niveis'
 import { Route as AuthedPainelRouteImport } from './routes/_authed/painel'
 import { Route as AuthedPiscinaRouteImport } from './routes/_authed/piscina'
 import { Route as AuthedTreinosRouteImport } from './routes/_authed/treinos'
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
+import { Route as AuthedAdminUtilizadoresRouteImport } from './routes/_authed/admin/utilizadores'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -50,6 +53,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAulasRoute = AuthedAulasRouteImport.update({
@@ -82,6 +90,16 @@ const AuthedTreinosRoute = AuthedTreinosRouteImport.update({
   path: '/treinos',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminUtilizadoresRoute = AuthedAdminUtilizadoresRouteImport.update({
+  id: '/utilizadores',
+  path: '/utilizadores',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -94,13 +112,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthedAdminRouteWithChildren
   '/aulas': typeof AuthedAulasRoute
   '/biblioteca': typeof AuthedBibliotecaRoute
   '/niveis': typeof AuthedNiveisRoute
   '/painel': typeof AuthedPainelRoute
   '/piscina': typeof AuthedPiscinaRoute
   '/treinos': typeof AuthedTreinosRoute
+  '/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin/': typeof AuthedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -114,7 +135,9 @@ export interface FileRoutesByTo {
   '/piscina': typeof AuthedPiscinaRoute
   '/treinos': typeof AuthedTreinosRoute
   '/': typeof AuthedIndexRoute
+  '/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin': typeof AuthedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,6 +146,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/aulas': typeof AuthedAulasRoute
   '/_authed/biblioteca': typeof AuthedBibliotecaRoute
   '/_authed/niveis': typeof AuthedNiveisRoute
@@ -130,7 +154,9 @@ export interface FileRoutesById {
   '/_authed/piscina': typeof AuthedPiscinaRoute
   '/_authed/treinos': typeof AuthedTreinosRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authed/admin/': typeof AuthedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,13 +166,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/admin'
     | '/aulas'
     | '/biblioteca'
     | '/niveis'
     | '/painel'
     | '/piscina'
     | '/treinos'
+    | '/admin/utilizadores'
     | '/api/auth/$'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -160,7 +189,9 @@ export interface FileRouteTypes {
     | '/piscina'
     | '/treinos'
     | '/'
+    | '/admin/utilizadores'
     | '/api/auth/$'
+    | '/admin'
   id:
     | '__root__'
     | '/_authed'
@@ -168,6 +199,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/_authed/admin'
     | '/_authed/aulas'
     | '/_authed/biblioteca'
     | '/_authed/niveis'
@@ -175,7 +207,9 @@ export interface FileRouteTypes {
     | '/_authed/piscina'
     | '/_authed/treinos'
     | '/_authed/'
+    | '/_authed/admin/utilizadores'
     | '/api/auth/$'
+    | '/_authed/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -231,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin': {
+      id: '/_authed/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthedAdminRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/aulas': {
       id: '/_authed/aulas'
       path: '/aulas'
@@ -273,6 +314,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedTreinosRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin/': {
+      id: '/_authed/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/utilizadores': {
+      id: '/_authed/admin/utilizadores'
+      path: '/utilizadores'
+      fullPath: '/admin/utilizadores'
+      preLoaderRoute: typeof AuthedAdminUtilizadoresRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -283,7 +338,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthedAdminRouteChildren {
+  AuthedAdminUtilizadoresRoute: typeof AuthedAdminUtilizadoresRoute
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+}
+
+const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminUtilizadoresRoute: AuthedAdminUtilizadoresRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+}
+
+const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
+  AuthedAdminRouteChildren,
+)
+
 interface AuthedRouteChildren {
+  AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
   AuthedAulasRoute: typeof AuthedAulasRoute
   AuthedBibliotecaRoute: typeof AuthedBibliotecaRoute
   AuthedNiveisRoute: typeof AuthedNiveisRoute
@@ -294,6 +364,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAdminRoute: AuthedAdminRouteWithChildren,
   AuthedAulasRoute: AuthedAulasRoute,
   AuthedBibliotecaRoute: AuthedBibliotecaRoute,
   AuthedNiveisRoute: AuthedNiveisRoute,

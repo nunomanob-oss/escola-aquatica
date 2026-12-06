@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import LibraryExerciseCard from "./LibraryExerciseCard";
 
-export default function LibraryExerciseGroups({ exercises, onOpenExercise }) {
+export default function LibraryExerciseGroups({ exercises, onOpenExercise, levels = [] }) {
   const groups = useMemo(() => {
     const map = new Map();
     exercises.forEach((ex) => {
@@ -27,7 +27,12 @@ export default function LibraryExerciseGroups({ exercises, onOpenExercise }) {
           )}
           <div className="space-y-2">
             {items.map((ex) => (
-              <LibraryExerciseCard key={ex.id} exercise={ex} onOpen={onOpenExercise} />
+              <LibraryExerciseCard
+                key={ex.id}
+                exercise={ex}
+                onOpen={onOpenExercise}
+                levels={levels}
+              />
             ))}
           </div>
         </div>
