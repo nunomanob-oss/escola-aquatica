@@ -3,6 +3,7 @@ import { Play, Plus } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import AddToTrainingDialog from "./AddToTrainingDialog";
+import HowToHint from "./HowToHint";
 
 const PERIOD_STYLES = {
   SEPT_JAN: "bg-amber-400/15 text-amber-300 border-amber-400/30",
@@ -59,7 +60,8 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
         <button
           type="button"
           onClick={() => onOpen?.(exercise)}
-          className="w-full text-left p-4 pt-2"
+          className="group w-full text-left p-4 pt-2"
+          aria-label={`Ver como se faz: ${exercise.title}`}
         >
           {exercise.image_diagram && (
             <div className="relative mb-2 rounded-lg overflow-hidden bg-black/20">
@@ -78,6 +80,7 @@ export default function LibraryExerciseCard({ exercise, onOpen, levels = [] }) {
           )}
 
           <p className="text-sm sm:text-base text-white leading-snug">{exercise.title}</p>
+          <HowToHint className="mt-2.5" />
         </button>
       </div>
 

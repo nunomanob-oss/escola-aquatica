@@ -2,6 +2,7 @@ import React from "react";
 import { Minus, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { EQUIPMENT_ICONS } from "./exerciseMeta";
+import HowToHint from "./HowToHint";
 
 function DifficultyDots({ rating }) {
   return (
@@ -26,7 +27,7 @@ export default function ExerciseCard({ exercise, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(exercise)}
-      className="w-full text-left rounded-2xl glass border border-white/10 hover:border-[#9fd8ff]/60 p-3 transition-colors"
+      className="group w-full text-left rounded-2xl glass border border-white/10 hover:border-[#9fd8ff]/60 p-3 transition-colors"
     >
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
         {styles.map((style) => (
@@ -61,6 +62,7 @@ export default function ExerciseCard({ exercise, onOpen }) {
       )}
 
       <p className="text-sm font-semibold text-white leading-snug">{exercise.title}</p>
+      <HowToHint className="mt-2" />
 
       {exercise.category && (
         <p className="text-[11px] text-[#8fb4cc] mt-1">{exercise.category}</p>
