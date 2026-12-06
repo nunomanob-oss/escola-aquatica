@@ -7,7 +7,7 @@ import { saveRecord } from "../offlineQueue";
 const formatDate = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 
 // Texto do sumário: cabeçalho com nível e data, conteúdos agrupados por bloco, exercícios e observações.
-export function buildSummaryText({ level, date, contents, exercises = [], notes }) {
+export function buildSummaryText({ level, date, contents, exercises = [] }) {
   const lines = [`Sumário · ${level?.code ?? ""} · ${formatDate(date)}`];
   let block = null;
   for (const c of contents) {
@@ -18,7 +18,6 @@ export function buildSummaryText({ level, date, contents, exercises = [], notes 
     lines.push(`- ${c.title}`);
   }
   if (exercises.length) lines.push("", "Exercícios", ...exercises.map((e) => `- ${e.title}`));
-  if (notes?.trim()) lines.push("", `Observações: ${notes.trim()}`);
   return lines.join("\n");
 }
 
@@ -44,7 +43,6 @@ async function copyText(text) {
 
 export default function LessonSummaryPanel({ level, selectedContents, selectedExercises = [], onClear }) {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -54,8 +52,8 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
   const total = selectedContents.length + selectedExercises.length;
   const empty = total === 0;
   const text = useMemo(
-    () => buildSummaryText({ level, date, contents: selectedContents, exercises: selectedExercises, notes }),
-    [level, date, selectedContents, selectedExercises, notes]
+    () => buildSummaryText({ level, date, contents: selectedContents, exercises: selectedExercises }),
+    [level, date, selectedContents, selectedExercises]
   );
 
   const handleCopy = async () => {
@@ -118,13 +116,6 @@ export default function LessonSummaryPanel({ level, selectedContents, selectedEx
             onChange={(e) => setDate(e.target.value)}
             aria-label="Data da aula"
             className="h-10 w-[9.5rem] shrink-0 rounded-lg glass-inset border border-white/10 px-2 text-sm text-white [color-scheme:dark]"
-          />
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Observações (opcional)"
-            className="h-10 flex-1 min-w-0 rounded-lg glass-inset border border-white/10 px-3 text-sm text-white placeholder:text-[#8fb4cc]/70"
           />
         </div>
 
