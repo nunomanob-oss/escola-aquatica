@@ -9,6 +9,7 @@ import {
   CRITERION_TYPES,
   DEFAULT_ASSESSMENT_TITLE,
   studentSummary,
+  userMessage,
 } from "@/components/swim/avaliacoes/assessmentMeta";
 import { downloadAssessmentXlsx } from "@/components/swim/avaliacoes/exportXlsx";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,7 @@ export default function AvaliacaoTurma({ turmaId }) {
       await load(saved.id);
       toast({ title: "Avaliação guardada." });
     } catch (error) {
-      toast({ title: error?.message || "Não foi possível guardar a avaliação.", variant: "destructive" });
+      toast({ title: userMessage(error, "Não foi possível guardar a avaliação."), variant: "destructive" });
     } finally {
       setSaving(false);
     }

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { classAssessment, classGroup } from '@/db/schema'
 import { UserError, safely } from './errors'
@@ -137,7 +137,7 @@ export const getClassGroup = createServerFn({ method: 'GET' })
         .select()
         .from(classAssessment)
         .where(and(eq(classAssessment.classGroupId, group.id), eq(classAssessment.createdById, user.id)))
-        .orderBy(desc(classAssessment.date), desc(classAssessment.createdAt))
+        .orderBy(sql`${classAssessment.date} desc nulls last`, desc(classAssessment.createdAt))
       return { group: toGroup(group), assessments: assessments.map(toAssessment) }
     }),
   )

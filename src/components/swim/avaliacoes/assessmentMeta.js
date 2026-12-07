@@ -42,3 +42,14 @@ export function parseStudentLine(line) {
   if (match) return { number: match[1], name: match[2].trim().replace(/\s+/g, " ") };
   return { number: null, name: line.trim().replace(/\s+/g, " ") };
 }
+
+// Mensagem de erro para o professor: as do servidor em português passam; as de validação
+// (JSON técnico, ex.: um nome demasiado comprido) dão lugar a uma mensagem simples.
+export function userMessage(error, fallback) {
+  const message = error?.message || "";
+  if (!message || /^[\[{]/.test(message.trim())) {
+    if (/too_big|too big|max/i.test(message)) return `${fallback} Há algum texto demasiado comprido.`;
+    return fallback;
+  }
+  return message;
+}

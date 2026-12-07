@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { saveClassGroup } from "@/server/avaliacoes";
 import { levelSelectItems } from "../selectLabels";
-import { CRITERION_TYPES, DEFAULT_CRITERION_TYPE, newId, parseStudentLine } from "./assessmentMeta";
+import { CRITERION_TYPES, DEFAULT_CRITERION_TYPE, newId, parseStudentLine, userMessage } from "./assessmentMeta";
 import { ASSESSMENT_TEMPLATES } from "./templates";
 
 const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
@@ -99,7 +99,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
       onOpenChange(false);
       onSaved(saved);
     } catch (error) {
-      toast({ title: error?.message || "Não foi possível guardar a turma.", variant: "destructive" });
+      toast({ title: userMessage(error, "Não foi possível guardar a turma."), variant: "destructive" });
     } finally {
       setSaving(false);
     }

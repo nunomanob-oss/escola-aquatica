@@ -7,6 +7,7 @@ import ClassGroupForm from "@/components/swim/avaliacoes/ClassGroupForm";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { entities } from "@/lib/entities";
+import { userMessage } from "@/components/swim/avaliacoes/assessmentMeta";
 import { getClassGroup, listClassGroups, saveAssessment, saveClassGroup } from "@/server/avaliacoes";
 import { parseAssessmentWorkbook } from "@/components/swim/avaliacoes/importXlsx";
 import { downloadManyXlsx } from "@/components/swim/avaliacoes/exportXlsx";
@@ -60,7 +61,7 @@ export default function Avaliacoes() {
       for (const item of importing) {
         const group = await saveClassGroup({ data: item.group });
         if (item.assessment) {
-          await saveAssessment({ data: { ...item.assessment, class_group_id: group.id, date: null } });
+          await saveAssessment({ data: { ...item.assessment, class_group_id: group.id, date: new Date().toISOString().slice(0, 10) } });
         }
         done++;
       }
@@ -68,7 +69,7 @@ export default function Avaliacoes() {
       setImporting(null);
     } catch (error) {
       toast({
-        title: `Importei ${done} de ${importing.length}. ${error?.message || "Erro ao importar."}`,
+        title: `Importei ${done} de ${importing.length}. ${userMessage(error, "Erro ao importar.")}`,
         variant: "destructive",
       });
     } finally {
