@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS "class_group" (
 	"name" text NOT NULL,
 	"level_id" text,
 	"season" text,
+	"criteria_title" text,
 	"students" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"criteria" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"created_by_id" text NOT NULL REFERENCES "user"("id") ON DELETE cascade,

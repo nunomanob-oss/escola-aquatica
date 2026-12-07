@@ -25,11 +25,15 @@ const NOT_FOUND = 'Turma não encontrada.'
 const id = z.string().min(1).max(64)
 const shortText = (max: number) => z.string().trim().max(max)
 
-const studentSchema = z.object({ id, name: shortText(120).min(1, 'Falta o nome de um aluno') })
+const studentSchema = z.object({
+  id,
+  name: shortText(120).min(1, 'Falta o nome de um aluno'),
+  number: shortText(20).nullable().optional(),
+})
 const criterionSchema = z.object({
   id,
-  label: shortText(200).min(1, 'Falta o texto de um critério'),
-  type: z.enum(['escala', 'sim_nao', 'texto']),
+  label: shortText(500).min(1, 'Falta o texto de um critério'),
+  type: z.enum(['e_ne', 'escala', 'sim_nao', 'texto']),
 })
 
 const groupInput = z.object({
@@ -37,6 +41,7 @@ const groupInput = z.object({
   name: shortText(120).min(1, 'Dá um nome à turma'),
   level_id: shortText(40).nullable().optional(),
   season: shortText(40).nullable().optional(),
+  criteria_title: shortText(200).nullable().optional(),
   students: z.array(studentSchema).max(200),
   criteria: z.array(criterionSchema).max(100),
 })
@@ -56,6 +61,7 @@ const toGroup = (row: typeof classGroup.$inferSelect) => ({
   name: row.name,
   level_id: row.levelId,
   season: row.season,
+  criteria_title: row.criteriaTitle,
   students: row.students,
   criteria: row.criteria,
   created_at: row.createdAt,
@@ -97,6 +103,7 @@ function cleanScores(
     for (const [criterionId, value] of Object.entries(row)) {
       const type = criteria.get(criterionId)
       if (!type || value === null || value === '') continue
+      if (type === 'e_ne' && (value === 'E' || value === 'NE')) clean[criterionId] = value
       if (type === 'escala' && typeof value === 'number') clean[criterionId] = value
       if (type === 'sim_nao' && typeof value === 'boolean') clean[criterionId] = value
       if (type === 'texto' && typeof value === 'string') clean[criterionId] = value
@@ -145,7 +152,8 @@ export const saveClassGroup = createServerFn({ method: 'POST' })
         name: data.name,
         levelId: data.level_id || null,
         season: data.season || null,
-        students: data.students,
+        criteriaTitle: data.criteria_title || null,
+        students: data.students.map((s) => ({ id: s.id, name: s.name, number: s.number || null })),
         criteria: data.criteria,
       }
       if (!data.id) {

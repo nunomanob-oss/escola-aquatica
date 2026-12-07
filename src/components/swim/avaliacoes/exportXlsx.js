@@ -1,83 +1,107 @@
-import { formatScore, studentAverage } from "./assessmentMeta";
+import { DEFAULT_ASSESSMENT_TITLE, formatScore } from "./assessmentMeta";
 
-// Gera um .xlsx da avaliação (abre diretamente no Google Sheets: Ficheiro > Importar,
-// ou arrastando o ficheiro para a pasta do Drive e abrindo com o Google Sheets).
+// Gera o Excel no formato das avaliações diagnósticas do clube (o mesmo dos ficheiros do Nuno):
+// uma folha por turma, título e observações da turma em cima, "Exercício de Critério",
+// colunas Nº Sócio | Aluno | 1 … n, respostas E / NE. Abre diretamente no Google Sheets.
 // O exceljs só é carregado quando o professor carrega no botão.
+
+const DARK = "FF274E13";
+const GREEN = "FF38761D";
+const WHITE = "FFFFFFFF";
+const FONT = { name: "Roboto", size: 10 };
+const thin = { style: "thin", color: { argb: "FF000000" } };
+const border = { top: thin, left: thin, bottom: thin, right: thin };
+
+// Uma turma e uma avaliação -> descarrega um ficheiro.
 export async function downloadAssessmentXlsx(group, assessment) {
+  const workbook = await newWorkbook();
+  addSheet(workbook, group, assessment, new Set());
+  await save(workbook, `${fileBase(assessment?.title || DEFAULT_ASSESSMENT_TITLE)}-${fileBase(group.name)}.xlsx`);
+}
+
+// Várias turmas -> um ficheiro com uma folha por turma. items: [{ group, assessment }]
+export async function downloadManyXlsx(items, title = DEFAULT_ASSESSMENT_TITLE) {
+  const workbook = await newWorkbook();
+  const used = new Set();
+  for (const { group, assessment } of items) addSheet(workbook, group, assessment, used);
+  await save(workbook, `${fileBase(title)}-todas-as-turmas.xlsx`);
+}
+
+async function newWorkbook() {
   const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "Escola Aquática";
   workbook.created = new Date();
+  return workbook;
+}
 
-  const sheet = workbook.addWorksheet(sheetName(assessment.title), {
-    views: [{ state: "frozen", xSplit: 1, ySplit: 5 }],
-  });
+function addSheet(workbook, group, assessment, usedNames) {
+  const sheet = workbook.addWorksheet(sheetName(group.name, usedNames));
   const criteria = group.criteria;
-  const hasScale = criteria.some((c) => c.type === "escala");
-  const lastCol = 1 + criteria.length + (hasScale ? 1 : 0);
+  const lastCol = Math.max(3 + criteria.length, 4);
+  const scores = assessment?.scores || {};
 
-  // Cabeçalho com a turma e a avaliação.
-  sheet.mergeCells(1, 1, 1, Math.max(lastCol, 2));
-  sheet.getCell(1, 1).value = `${group.name} — ${assessment.title}`;
-  sheet.getCell(1, 1).font = { bold: true, size: 14, color: { argb: "FF06243A" } };
-  const info = [
-    group.level_id ? `Nível: ${group.level_id}` : null,
-    group.season ? `Época: ${group.season}` : null,
-    assessment.date ? `Data: ${formatDate(assessment.date)}` : null,
-  ].filter(Boolean);
-  sheet.getCell(2, 1).value = info.join("   ·   ");
-  sheet.getCell(2, 1).font = { color: { argb: "FF4B6B80" } };
-  sheet.getCell(3, 1).value = "Escala: 1 = ainda não · 5 = domina";
-  sheet.getCell(3, 1).font = { italic: true, size: 9, color: { argb: "FF4B6B80" } };
-
-  // Linha de títulos.
-  const header = sheet.getRow(5);
-  header.values = ["Aluno", ...criteria.map((c) => c.label), ...(hasScale ? ["Média"] : [])];
-  header.height = 36;
-  header.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: "FF06243A" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFBAE6FD" } };
-    cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-    cell.border = thinBorder;
-  });
-  sheet.getCell(5, 1).alignment = { vertical: "middle", horizontal: "left" };
-
-  group.students.forEach((student, index) => {
-    const row = assessment.scores?.[student.id] || {};
-    const avg = studentAverage(criteria, row);
-    const excelRow = sheet.getRow(6 + index);
-    excelRow.values = [
-      student.name,
-      ...criteria.map((c) => (c.type === "escala" ? row[c.id] ?? null : formatScore(c.type, row[c.id]) || null)),
-      ...(hasScale ? [avg === null ? null : Math.round(avg * 10) / 10] : []),
-    ];
-    excelRow.eachCell({ includeEmpty: true }, (cell, col) => {
-      if (col > lastCol) return;
-      cell.border = thinBorder;
-      if (col > 1) cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-      if (index % 2 === 1) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F9FF" } };
-    });
-    criteria.forEach((c, i) => {
-      if (c.type === "texto") excelRow.getCell(2 + i).alignment = { horizontal: "left", vertical: "middle", wrapText: true };
-    });
-  });
-
-  sheet.getColumn(1).width = 28;
+  sheet.getColumn(1).width = 1.14;
+  sheet.getColumn(2).width = 10;
+  sheet.getColumn(3).width = 42.43;
   criteria.forEach((c, i) => {
-    sheet.getColumn(2 + i).width = c.type === "texto" ? 32 : Math.min(Math.max(c.label.length * 0.9, 12), 22);
+    sheet.getColumn(4 + i).width = c.type === "texto" ? 24 : 12.57;
   });
-  if (hasScale) {
-    sheet.getColumn(lastCol).width = 10;
-    sheet.getColumn(lastCol).numFmt = "0.0";
-  }
+  sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
 
-  if (assessment.notes) {
-    const notesRow = 7 + group.students.length;
-    sheet.getCell(notesRow, 1).value = "Observações";
-    sheet.getCell(notesRow, 1).font = { bold: true };
-    sheet.getCell(notesRow + 1, 1).value = assessment.notes;
-  }
+  const style = (cell, { fill, color, bold, align = "center", wrap = true, valign = "middle", rotate } = {}) => {
+    cell.font = { ...FONT, bold: Boolean(bold), color: color ? { argb: color } : undefined };
+    if (fill) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
+    cell.alignment = { horizontal: align, vertical: valign, wrapText: wrap, ...(rotate ? { textRotation: rotate } : {}) };
+    cell.border = border;
+  };
+  const band = (row, from, to, value, opts) => {
+    sheet.mergeCells(row, from, row, to);
+    const cell = sheet.getCell(row, from);
+    cell.value = value;
+    for (let col = from; col <= to; col++) style(sheet.getCell(row, col), opts);
+  };
 
+  // Título e observações da turma.
+  band(2, 2, 4, (assessment?.title || DEFAULT_ASSESSMENT_TITLE).toUpperCase(), { fill: DARK, color: WHITE, bold: true });
+  band(3, 2, 4, assessment?.notes || "", { align: "left" });
+  sheet.getRow(3).height = 136.5;
+
+  // Cabeçalho dos critérios.
+  band(5, 2, lastCol, (group.criteria_title || "Critérios").toUpperCase(), { fill: DARK, color: WHITE, bold: true });
+  band(6, 2, lastCol, "Exercício de Critério", { fill: GREEN, color: WHITE });
+  const header = sheet.getRow(7);
+  header.height = 144.75;
+  header.getCell(2).value = "Nº Sócio";
+  header.getCell(3).value = "Aluno";
+  style(header.getCell(2), { fill: GREEN, color: WHITE, valign: "bottom" });
+  style(header.getCell(3), { fill: GREEN, color: WHITE, valign: "bottom" });
+  // Critérios na vertical, como nos ficheiros do clube.
+  criteria.forEach((c, i) => {
+    const cell = header.getCell(4 + i);
+    cell.value = `${i + 1} ${c.label}`;
+    style(cell, { rotate: 90, valign: "bottom" });
+  });
+
+  // Alunos.
+  group.students.forEach((student, index) => {
+    const row = sheet.getRow(8 + index);
+    const answers = scores[student.id] || {};
+    const number = student.number && /^\d+$/.test(student.number) ? Number(student.number) : student.number || null;
+    row.getCell(2).value = number;
+    row.getCell(3).value = student.name;
+    style(row.getCell(2));
+    style(row.getCell(3), { align: "left", wrap: false });
+    criteria.forEach((c, i) => {
+      const cell = row.getCell(4 + i);
+      const value = answers[c.id];
+      cell.value = c.type === "escala" ? value ?? null : formatScore(c.type, value) || null;
+      style(cell, { align: c.type === "texto" ? "left" : "center" });
+    });
+  });
+}
+
+async function save(workbook, name) {
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -85,37 +109,29 @@ export async function downloadAssessmentXlsx(group, assessment) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = fileName(group, assessment);
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const thinBorder = {
-  top: { style: "thin", color: { argb: "FFCBD5E1" } },
-  left: { style: "thin", color: { argb: "FFCBD5E1" } },
-  bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-  right: { style: "thin", color: { argb: "FFCBD5E1" } },
-};
-
-function formatDate(iso) {
-  const [y, m, d] = iso.split("-");
-  return `${d}/${m}/${y}`;
+// Nomes de folha no Excel: no máximo 31 caracteres, sem : \ / ? * [ ] e sem repetir.
+function sheetName(name, used) {
+  const base = (name || "Turma").replace(/[:\\/?*[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31) || "Turma";
+  let candidate = base;
+  for (let n = 2; used.has(candidate.toLowerCase()); n++) candidate = `${base.slice(0, 27)} (${n})`;
+  used.add(candidate.toLowerCase());
+  return candidate;
 }
 
-// Nomes de folha no Excel: no máximo 31 caracteres e sem : \ / ? * [ ]
-function sheetName(title) {
-  return (title || "Avaliação").replace(/[:\\/?*[\]]/g, " ").slice(0, 31) || "Avaliação";
-}
-
-function fileName(group, assessment) {
-  const clean = (s) =>
+function fileBase(s) {
+  return (
     (s || "")
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/[^a-zA-Z0-9+]+/g, "-")
       .replace(/^-|-$/g, "")
-      .toLowerCase();
-  return `avaliacao-${clean(group.name)}-${clean(assessment.title)}${assessment.date ? `-${assessment.date}` : ""}.xlsx`;
+      .toLowerCase() || "avaliacao"
+  );
 }

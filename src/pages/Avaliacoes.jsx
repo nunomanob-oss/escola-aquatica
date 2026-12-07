@@ -1,19 +1,25 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ClipboardCheck, Lock, Plus, Users } from "lucide-react";
+import { ClipboardCheck, Download, FileUp, Lock, Plus, Users } from "lucide-react";
 import AppNav from "@/components/swim/AppNav";
 import PageBackdrop from "@/components/swim/PageBackdrop";
 import ClassGroupForm from "@/components/swim/avaliacoes/ClassGroupForm";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { entities } from "@/lib/entities";
-import { listClassGroups } from "@/server/avaliacoes";
+import { getClassGroup, listClassGroups, saveAssessment, saveClassGroup } from "@/server/avaliacoes";
+import { parseAssessmentWorkbook } from "@/components/swim/avaliacoes/importXlsx";
+import { downloadManyXlsx } from "@/components/swim/avaliacoes/exportXlsx";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Avaliacoes() {
   const [groups, setGroups] = useState([]);
   const [levels, setLevels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
+  const [importing, setImporting] = useState(null); // turmas lidas do Excel, à espera de confirmação
+  const [busy, setBusy] = useState(false);
+  const fileInput = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -30,6 +36,64 @@ export default function Avaliacoes() {
     load().finally(() => setLoading(false));
   }, [load]);
 
+  const handleFiles = async (event) => {
+    const files = [...(event.target.files || [])];
+    event.target.value = "";
+    if (!files.length) return;
+    try {
+      const found = [];
+      for (const file of files) found.push(...(await parseAssessmentWorkbook(file, levels)));
+      if (!found.length) {
+        toast({ title: "Não encontrei turmas nesse Excel (falta a linha Nº Sócio | Aluno).", variant: "destructive" });
+        return;
+      }
+      setImporting(found);
+    } catch {
+      toast({ title: "Não foi possível ler o ficheiro.", variant: "destructive" });
+    }
+  };
+
+  const confirmImport = async () => {
+    setBusy(true);
+    let done = 0;
+    try {
+      for (const item of importing) {
+        const group = await saveClassGroup({ data: item.group });
+        if (item.assessment) {
+          await saveAssessment({ data: { ...item.assessment, class_group_id: group.id, date: null } });
+        }
+        done++;
+      }
+      toast({ title: `${done} ${done === 1 ? "turma importada" : "turmas importadas"}.` });
+      setImporting(null);
+    } catch (error) {
+      toast({
+        title: `Importei ${done} de ${importing.length}. ${error?.message || "Erro ao importar."}`,
+        variant: "destructive",
+      });
+    } finally {
+      setBusy(false);
+      load();
+    }
+  };
+
+  // Um ficheiro com uma folha por turma, cada uma com a avaliação mais recente.
+  const downloadAll = async () => {
+    setBusy(true);
+    try {
+      const items = [];
+      for (const g of groups) {
+        const res = await getClassGroup({ data: { id: g.id } });
+        items.push({ group: res.group, assessment: res.assessments[0] || null });
+      }
+      await downloadManyXlsx(items);
+    } catch {
+      toast({ title: "Não foi possível gerar o ficheiro.", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="piscina relative isolate min-h-screen text-white pb-10">
       <PageBackdrop image="/exercicios/BIB-APF-001.webp" />
@@ -45,13 +109,33 @@ export default function Avaliacoes() {
               Google Sheets
             </p>
           </div>
-          <Button
-            onClick={() => setFormOpen(true)}
-            className="w-full sm:w-auto glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            Nova turma
-          </Button>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".xlsx"
+              multiple
+              className="hidden"
+              onChange={handleFiles}
+            />
+            <Button onClick={() => fileInput.current?.click()} className="glass-chip rounded-md flex-1 sm:flex-none">
+              <FileUp className="w-4 h-4 mr-1" />
+              Importar do Excel
+            </Button>
+            {groups.length ? (
+              <Button onClick={downloadAll} disabled={busy} className="glass-chip rounded-md flex-1 sm:flex-none">
+                <Download className="w-4 h-4 mr-1" />
+                Descarregar todas
+              </Button>
+            ) : null}
+            <Button
+              onClick={() => setFormOpen(true)}
+              className="flex-1 sm:flex-none glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              Nova turma
+            </Button>
+          </div>
         </div>
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-sky-100/60">
           <Lock className="w-3.5 h-3.5" />
@@ -102,6 +186,42 @@ export default function Avaliacoes() {
           )}
         </main>
       )}
+
+      <Dialog open={Boolean(importing)} onOpenChange={(open) => !open && !busy && setImporting(null)}>
+        <DialogContent className="glass-strong border-white/10 text-white sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-white">Importar do Excel</DialogTitle>
+            <DialogDescription className="text-[#8fb4cc]">
+              Encontrei estas turmas. Cada folha do Excel passa a ser uma turma tua.
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="max-h-72 space-y-2 overflow-y-auto">
+            {(importing || []).map((item, i) => (
+              <li key={i} className="rounded-2xl glass-inset px-3 py-2 text-sm">
+                <p className="font-semibold text-white">{item.group.name}</p>
+                <p className="text-xs text-[#8fb4cc]">
+                  {item.group.students.length} alunos · {item.group.criteria.length} critérios
+                  {item.group.criteria_title ? ` · ${item.group.criteria_title}` : ""}
+                  {item.assessment ? " · com respostas E/NE" : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => setImporting(null)}
+              className="text-sky-100/80 hover:bg-white/10 hover:text-white"
+            >
+              Cancelar
+            </Button>
+            <Button onClick={confirmImport} disabled={busy} className="glass-chip-on font-semibold">
+              {busy ? "A importar…" : "Importar"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <ClassGroupForm open={formOpen} onOpenChange={setFormOpen} levels={levels} group={null} onSaved={load} />
     </div>

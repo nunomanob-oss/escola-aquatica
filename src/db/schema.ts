@@ -215,8 +215,8 @@ export const classSummary = pgTable(
 
 // ---------- Avaliação de turmas ----------
 // Dados de alunos (podem ser menores): só o nome, e só o professor que criou a turma os vê.
-export type AssessmentStudent = { id: string; name: string }
-export type AssessmentCriterion = { id: string; label: string; type: 'escala' | 'sim_nao' | 'texto' }
+export type AssessmentStudent = { id: string; name: string; number?: string | null }
+export type AssessmentCriterion = { id: string; label: string; type: 'e_ne' | 'escala' | 'sim_nao' | 'texto' }
 
 export const classGroup = pgTable(
   'class_group',
@@ -225,6 +225,8 @@ export const classGroup = pgTable(
     name: text('name').notNull(),
     levelId: text('level_id'),
     season: text('season'),
+    // Título por cima dos critérios no Excel, ex.: "Avaliação final de A1".
+    criteriaTitle: text('criteria_title'),
     students: jsonb('students').$type<AssessmentStudent[]>().notNull().default([]),
     criteria: jsonb('criteria').$type<AssessmentCriterion[]>().notNull().default([]),
     createdById: text('created_by_id')

@@ -9,11 +9,17 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { saveClassGroup } from "@/server/avaliacoes";
 import { levelSelectItems } from "../selectLabels";
-import { CRITERION_TYPES, newId } from "./assessmentMeta";
+import { CRITERION_TYPES, DEFAULT_CRITERION_TYPE, newId, parseStudentLine } from "./assessmentMeta";
+import { ASSESSMENT_TEMPLATES } from "./templates";
 
 const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
 const menuStyles = "glass-strong border-white/10 text-white";
 const NO_LEVEL = "__none__";
+const NO_TEMPLATE = "__none__";
+const TEMPLATE_ITEMS = [
+  { value: NO_TEMPLATE, label: "Escolher modelo…" },
+  ...ASSESSMENT_TEMPLATES.map((t) => ({ value: t.key, label: `${t.label} (${t.criteria.length} critérios)` })),
+];
 
 const TYPE_ITEMS = Object.entries(CRITERION_TYPES).map(([value, meta]) => ({ value, label: meta.label }));
 
@@ -24,6 +30,8 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
   const [name, setName] = useState("");
   const [levelCode, setLevelCode] = useState(NO_LEVEL);
   const [season, setSeason] = useState("");
+  const [criteriaTitle, setCriteriaTitle] = useState("");
+  const [template, setTemplate] = useState(NO_TEMPLATE);
   const [students, setStudents] = useState([]);
   const [criteria, setCriteria] = useState([]);
   const [paste, setPaste] = useState("");
@@ -35,18 +43,33 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
     setLevelCode(group?.level_id || NO_LEVEL);
     setSeason(group?.season || defaultSeason());
     setStudents(group?.students || []);
-    setCriteria(group?.criteria?.length ? group.criteria : [{ id: newId(), label: "", type: "escala" }]);
+    setCriteria(group?.criteria?.length ? group.criteria : [{ id: newId(), label: "", type: DEFAULT_CRITERION_TYPE }]);
+    setCriteriaTitle(group?.criteria_title || "");
+    setTemplate(NO_TEMPLATE);
     setPaste("");
   }, [open, group]);
 
   const addPasted = () => {
-    const names = paste
-      .split(/\n|;/)
+    const parsed = paste
+      .split("\n")
       .map((line) => line.trim())
-      .filter(Boolean);
-    if (!names.length) return;
-    setStudents((prev) => [...prev, ...names.map((n) => ({ id: newId(), name: n }))]);
+      .filter(Boolean)
+      .map(parseStudentLine)
+      .filter((s) => s.name);
+    if (!parsed.length) return;
+    setStudents((prev) => [...prev, ...parsed.map((s) => ({ id: newId(), ...s }))]);
     setPaste("");
+  };
+
+  // Um modelo do clube preenche os critérios (substitui os que ainda estão vazios ou pergunta antes).
+  const applyTemplate = (key) => {
+    setTemplate(key);
+    const found = ASSESSMENT_TEMPLATES.find((t) => t.key === key);
+    if (!found) return;
+    const hasCriteria = criteria.some((c) => c.label.trim());
+    if (hasCriteria && !window.confirm("Substituir os critérios atuais pelos do modelo?")) return;
+    setCriteria(found.criteria.map((label) => ({ id: newId(), label, type: "e_ne" })));
+    setCriteriaTitle(found.criteriaTitle);
   };
 
   const patch = (setter, id, change) =>
@@ -68,7 +91,8 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
           name: name.trim(),
           level_id: levelCode === NO_LEVEL ? null : levelCode,
           season: season.trim() || null,
-          students: cleanStudents,
+          criteria_title: criteriaTitle.trim() || null,
+          students: cleanStudents.map((s) => ({ ...s, number: s.number?.trim() || null })),
           criteria: cleanCriteria,
         },
       });
@@ -83,7 +107,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto glass-strong border-white/10 text-white sm:max-w-lg">
+      <DialogContent className="max-h-[88vh] overflow-y-auto glass-strong border-white/10 text-white sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-white">{group ? "Editar turma" : "Nova turma"}</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
@@ -97,7 +121,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Golfinhos — sábado 10h"
+              placeholder="Ex: A1 - Terça-feira - 16h50"
               className={fieldStyles}
             />
           </div>
@@ -131,6 +155,13 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
             {students.map((student) => (
               <div key={student.id} className="flex gap-2">
                 <Input
+                  value={student.number || ""}
+                  onChange={(e) => patch(setStudents, student.id, { number: e.target.value })}
+                  placeholder="Nº sócio"
+                  className={`${fieldStyles} h-8 w-24 shrink-0 text-sm`}
+                  aria-label="Número de sócio"
+                />
+                <Input
                   value={student.name}
                   onChange={(e) => patch(setStudents, student.id, { name: e.target.value })}
                   className={`${fieldStyles} h-8 text-sm`}
@@ -152,7 +183,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
               value={paste}
               onChange={(e) => setPaste(e.target.value)}
               rows={3}
-              placeholder={"Escreve ou cola os nomes, um por linha"}
+              placeholder={"Um aluno por linha: nº de sócio e nome\n(podes colar as colunas Nº Sócio e Aluno do Excel)"}
               className={`${fieldStyles} text-sm`}
             />
             <Button type="button" onClick={addPasted} disabled={!paste.trim()} className="glass-chip rounded-full h-8 text-xs">
@@ -165,13 +196,34 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9fd8ff]">
               Critérios a avaliar ({criteria.length})
             </h4>
+            <Select items={TEMPLATE_ITEMS} value={template} onValueChange={applyTemplate}>
+              <SelectTrigger className={`${fieldStyles} h-8 w-full text-xs`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className={menuStyles}>
+                {TEMPLATE_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Input
+              value={criteriaTitle}
+              onChange={(e) => setCriteriaTitle(e.target.value)}
+              placeholder="Título dos critérios, ex.: Avaliação final de A1"
+              className={`${fieldStyles} h-8 text-sm`}
+              aria-label="Título dos critérios"
+            />
             {criteria.map((criterion) => (
-              <div key={criterion.id} className="flex gap-2">
-                <Input
+              <div key={criterion.id} className="flex items-start gap-2">
+                <span className="mt-1.5 w-5 shrink-0 text-right text-xs text-[#9fd8ff]">{criteria.indexOf(criterion) + 1}</span>
+                <Textarea
                   value={criterion.label}
                   onChange={(e) => patch(setCriteria, criterion.id, { label: e.target.value })}
-                  placeholder="Ex: Respiração lateral no crol"
-                  className={`${fieldStyles} h-8 text-sm`}
+                  placeholder="Ex: Nada 12,5 m de crol com respiração lateral"
+                  rows={2}
+                  className={`${fieldStyles} min-h-8 text-sm`}
                   aria-label="Critério"
                 />
                 <Select
@@ -179,7 +231,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
                   value={criterion.type}
                   onValueChange={(type) => patch(setCriteria, criterion.id, { type })}
                 >
-                  <SelectTrigger className={`${fieldStyles} h-8 w-40 shrink-0 text-xs`}>
+                  <SelectTrigger className={`${fieldStyles} h-8 w-32 shrink-0 text-xs`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className={menuStyles}>
@@ -204,7 +256,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
             ))}
             <Button
               type="button"
-              onClick={() => setCriteria((prev) => [...prev, { id: newId(), label: "", type: "escala" }])}
+              onClick={() => setCriteria((prev) => [...prev, { id: newId(), label: "", type: DEFAULT_CRITERION_TYPE }])}
               className="glass-chip rounded-full h-8 text-xs"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />

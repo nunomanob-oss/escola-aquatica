@@ -1,9 +1,14 @@
 // Tipos de resposta de um critério de avaliação.
+// "E / NE" (Executa / Não executa) é o usado nas avaliações diagnósticas do clube.
 export const CRITERION_TYPES = {
+  e_ne: { label: "E / NE", hint: "Executa ou Não executa" },
   escala: { label: "Escala 1 a 5", hint: "1 = ainda não, 5 = domina" },
   sim_nao: { label: "Atingido / Não", hint: "Atingido ou não atingido" },
   texto: { label: "Nota livre", hint: "Comentário curto" },
 };
+
+export const DEFAULT_CRITERION_TYPE = "e_ne";
+export const DEFAULT_ASSESSMENT_TITLE = "Avaliação Diagnóstica da Turma";
 
 export const newId = () =>
   typeof crypto !== "undefined" && crypto.randomUUID
@@ -17,12 +22,23 @@ export function formatScore(type, value) {
   return String(value);
 }
 
-// Média das escalas de um aluno (ou null se não tiver nenhuma preenchida).
-export function studentAverage(criteria, row) {
-  const values = criteria
+// Resumo de um aluno: média das escalas e quantos critérios E / NE executa.
+export function studentSummary(criteria, row) {
+  const scale = criteria
     .filter((c) => c.type === "escala")
     .map((c) => row?.[c.id])
     .filter((v) => typeof v === "number");
-  if (!values.length) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  const eNe = criteria.filter((c) => c.type === "e_ne");
+  return {
+    average: scale.length ? scale.reduce((a, b) => a + b, 0) / scale.length : null,
+    executes: eNe.filter((c) => row?.[c.id] === "E").length,
+    eNeTotal: eNe.length,
+  };
+}
+
+// "16517 Guilherme Neiva" ou "16517<tab>Guilherme Neiva" (colado do Excel) -> { number, name }
+export function parseStudentLine(line) {
+  const match = line.match(/^\s*(\d{1,10})(?:[.,]0+)?[\s\t;,-]+(.+)$/);
+  if (match) return { number: match[1], name: match[2].trim().replace(/\s+/g, " ") };
+  return { number: null, name: line.trim().replace(/\s+/g, " ") };
 }

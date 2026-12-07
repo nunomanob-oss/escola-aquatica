@@ -5,7 +5,11 @@ import AppNav from "@/components/swim/AppNav";
 import PageBackdrop from "@/components/swim/PageBackdrop";
 import FilterChipRow from "@/components/swim/FilterChipRow";
 import ClassGroupForm from "@/components/swim/avaliacoes/ClassGroupForm";
-import { CRITERION_TYPES, studentAverage } from "@/components/swim/avaliacoes/assessmentMeta";
+import {
+  CRITERION_TYPES,
+  DEFAULT_ASSESSMENT_TITLE,
+  studentSummary,
+} from "@/components/swim/avaliacoes/assessmentMeta";
 import { downloadAssessmentXlsx } from "@/components/swim/avaliacoes/exportXlsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,9 +87,8 @@ export default function AvaliacaoTurma({ turmaId }) {
 
   const startNew = () => {
     if (!confirmDiscard()) return;
-    const number = assessments.length + 1;
     setActiveId("novo");
-    setDraft({ id: null, title: `Avaliação ${number}`, date: today(), scores: {}, notes: "" });
+    setDraft({ id: null, title: DEFAULT_ASSESSMENT_TITLE, date: today(), scores: {}, notes: "" });
     setDirty(true);
   };
 
@@ -198,6 +201,7 @@ export default function AvaliacaoTurma({ turmaId }) {
 
   const ready = group.students.length > 0 && group.criteria.length > 0;
   const hasScale = group.criteria.some((c) => c.type === "escala");
+  const hasENe = group.criteria.some((c) => c.type === "e_ne");
 
   return (
     <Shell>
@@ -319,36 +323,42 @@ export default function AvaliacaoTurma({ turmaId }) {
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr className="bg-white/5">
-                        <th className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left font-semibold text-[#d6ecf8] min-w-40">
+                        <th className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left align-bottom font-semibold text-[#d6ecf8] min-w-44">
                           Aluno
                         </th>
-                        {group.criteria.map((c) => (
+                        {group.criteria.map((c, i) => (
                           <th
                             key={c.id}
-                            className="px-3 py-2 text-center align-bottom font-semibold text-[#d6ecf8] min-w-36"
-                            title={CRITERION_TYPES[c.type]?.hint}
+                            className="px-2 py-2 text-center align-bottom font-normal text-[#d6ecf8]"
+                            title={`${i + 1}. ${c.label}`}
                           >
-                            {c.label}
-                            <span className="block text-[10px] font-normal text-[#8fb4cc]">
-                              {CRITERION_TYPES[c.type]?.label}
+                            <span className="mx-auto mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-sky-200/15 text-xs font-semibold text-[#9fd8ff]">
+                              {i + 1}
                             </span>
+                            <span className="line-clamp-3 w-28 text-[11px] leading-tight text-sky-100/70">{c.label}</span>
                           </th>
                         ))}
+                        {hasENe ? (
+                          <th className="px-3 py-2 text-center align-bottom font-semibold text-[#d6ecf8]">Executa</th>
+                        ) : null}
                         {hasScale ? (
-                          <th className="px-3 py-2 text-center font-semibold text-[#d6ecf8]">Média</th>
+                          <th className="px-3 py-2 text-center align-bottom font-semibold text-[#d6ecf8]">Média</th>
                         ) : null}
                       </tr>
                     </thead>
                     <tbody>
                       {group.students.map((student) => {
                         const row = draft.scores[student.id] || {};
-                        const avg = studentAverage(group.criteria, row);
+                        const { average: avg, executes, eNeTotal } = studentSummary(group.criteria, row);
                         return (
                           <tr key={student.id} className="border-t border-white/5 hover:bg-white/[0.03]">
                             <th
                               scope="row"
                               className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left font-medium text-white"
                             >
+                              {student.number ? (
+                                <span className="mr-2 text-[11px] tabular-nums text-[#8fb4cc]">{student.number}</span>
+                              ) : null}
                               {student.name}
                             </th>
                             {group.criteria.map((c) => (
@@ -361,6 +371,11 @@ export default function AvaliacaoTurma({ turmaId }) {
                                 />
                               </td>
                             ))}
+                            {hasENe ? (
+                              <td className="px-3 py-1.5 text-center font-semibold text-[#9fd8ff] tabular-nums">
+                                {executes}/{eNeTotal}
+                              </td>
+                            ) : null}
                             {hasScale ? (
                               <td className="px-3 py-1.5 text-center font-semibold text-[#9fd8ff] tabular-nums">
                                 {avg === null ? "–" : avg.toFixed(1).replace(".", ",")}
@@ -373,13 +388,29 @@ export default function AvaliacaoTurma({ turmaId }) {
                   </table>
                 </div>
 
+                <details className="rounded-2xl glass-inset px-4 py-3 text-sm">
+                  <summary className="cursor-pointer text-[11px] uppercase tracking-wider text-[#9fd8ff]">
+                    {group.criteria_title || "Critérios"} ({group.criteria.length})
+                  </summary>
+                  <ol className="mt-2 space-y-1 text-sky-100/80">
+                    {group.criteria.map((c, i) => (
+                      <li key={c.id} className="flex gap-2">
+                        <span className="w-5 shrink-0 text-right font-semibold text-[#9fd8ff]">{i + 1}</span>
+                        <span>
+                          {c.label} <span className="text-[11px] text-[#8fb4cc]">({CRITERION_TYPES[c.type]?.label})</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+
                 <label className="block space-y-1">
-                  <span className="text-[11px] uppercase tracking-wider text-[#9fd8ff]">Observações gerais</span>
+                  <span className="text-[11px] uppercase tracking-wider text-[#9fd8ff]">Observações da turma</span>
                   <Textarea
                     value={draft.notes || ""}
                     onChange={(e) => patchDraft({ notes: e.target.value })}
-                    rows={2}
-                    placeholder="Opcional"
+                    rows={3}
+                    placeholder="Ex.: turma homogénea; maior dificuldade na flutuação dorsal…"
                     className={`${fieldStyles} text-sm`}
                   />
                 </label>
@@ -412,6 +443,26 @@ function Shell({ children }) {
 
 // Uma célula da grelha, conforme o tipo do critério.
 function ScoreCell({ type, value, label, onChange }) {
+  if (type === "e_ne") {
+    // Vazio → E → NE → vazio
+    const next = value === "E" ? "NE" : value === "NE" ? null : "E";
+    return (
+      <button
+        type="button"
+        onClick={() => onChange(next)}
+        aria-label={`${label}: ${value === "E" ? "executa" : value === "NE" ? "não executa" : "por avaliar"}`}
+        className={`h-8 w-11 rounded-full text-xs font-bold transition-all active:scale-90 ${
+          value === "E"
+            ? "bg-emerald-300 text-emerald-950"
+            : value === "NE"
+              ? "bg-rose-300/90 text-rose-950"
+              : "glass-chip"
+        }`}
+      >
+        {value || "—"}
+      </button>
+    );
+  }
   if (type === "escala") {
     return (
       <div className="inline-flex gap-1" role="radiogroup" aria-label={label}>
