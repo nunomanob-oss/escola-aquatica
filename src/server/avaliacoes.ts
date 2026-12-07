@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { appSetting, classAssessment, classGroup } from '@/db/schema'
 import { UserError, safely } from './errors'
@@ -247,25 +247,43 @@ const DRIVE_KEYS = {
   appId: 'google_project_number',
 } as const
 
-async function readDriveConfig() {
+const userKey = (userId: string, key: string) => `user:${userId}:${key}`
+
+type DriveSource = 'mine' | 'app' | 'none'
+
+// As chaves do próprio professor (se as tiver posto) valem antes das da app.
+async function readDriveConfig(userId: string) {
   const { db } = await server()
   const rows = await db.select().from(appSetting)
   const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]))
-  const clientId = stored[DRIVE_KEYS.clientId] || process.env.GOOGLE_CLIENT_ID || ''
-  const apiKey = stored[DRIVE_KEYS.apiKey] || process.env.GOOGLE_PICKER_API_KEY || ''
-  const appId = stored[DRIVE_KEYS.appId] || process.env.GOOGLE_PROJECT_NUMBER || ''
-  return { enabled: Boolean(clientId && apiKey && appId), clientId, apiKey, appId }
+  const mine = {
+    clientId: stored[userKey(userId, DRIVE_KEYS.clientId)] || '',
+    apiKey: stored[userKey(userId, DRIVE_KEYS.apiKey)] || '',
+    appId: stored[userKey(userId, DRIVE_KEYS.appId)] || '',
+  }
+  const app = {
+    clientId: stored[DRIVE_KEYS.clientId] || process.env.GOOGLE_CLIENT_ID || '',
+    apiKey: stored[DRIVE_KEYS.apiKey] || process.env.GOOGLE_PICKER_API_KEY || '',
+    appId: stored[DRIVE_KEYS.appId] || process.env.GOOGLE_PROJECT_NUMBER || '',
+  }
+  const complete = (c: typeof mine) => Boolean(c.clientId && c.apiKey && c.appId)
+  const hasMine = complete(mine)
+  const hasApp = complete(app)
+  const source: DriveSource = hasMine ? 'mine' : hasApp ? 'app' : 'none'
+  const chosen = hasMine ? mine : hasApp ? app : { clientId: '', apiKey: '', appId: '' }
+  return { enabled: source !== 'none', source, hasAppKeys: hasApp, ...chosen }
 }
 
 export const getDriveConfig = createServerFn({ method: 'GET' }).handler(() =>
   safely('getDriveConfig', async () => {
     const user = await currentUser()
-    const config = await readDriveConfig()
+    const config = await readDriveConfig(user.id)
     return { ...config, isAdmin: (user as { role?: string }).role === 'admin' }
   }),
 )
 
 const driveConfigInput = z.object({
+  scope: z.enum(['mine', 'app']).default('mine'),
   clientId: z
     .string()
     .trim()
@@ -275,21 +293,35 @@ const driveConfigInput = z.object({
   appId: z.string().trim().regex(/^\d{5,20}$/, 'O número do projeto só tem algarismos'),
 })
 
-// Só o admin guarda a configuração; vale para todos os professores.
+// Cada professor pode guardar as suas próprias chaves (scope 'mine').
+// As chaves da app (scope 'app'), que valem para todos, só o admin as muda.
 export const saveDriveConfig = createServerFn({ method: 'POST' })
   .validator(driveConfigInput)
   .handler(({ data }) =>
     safely('saveDriveConfig', async () => {
       const user = await currentUser()
-      if ((user as { role?: string }).role !== 'admin') throw new UserError('Só o administrador pode configurar o Drive.')
+      const isAdmin = (user as { role?: string }).role === 'admin'
+      if (data.scope === 'app' && !isAdmin) throw new UserError('Só o administrador pode mudar as chaves da app.')
       const { db } = await server()
-      for (const [field, key] of Object.entries(DRIVE_KEYS)) {
+      for (const [field, base] of Object.entries(DRIVE_KEYS)) {
+        const key = data.scope === 'mine' ? userKey(user.id, base) : base
         const value = data[field as keyof typeof DRIVE_KEYS]
         await db
           .insert(appSetting)
           .values({ key, value, updatedById: user.id })
           .onConflictDoUpdate({ target: appSetting.key, set: { value, updatedById: user.id, updatedAt: new Date() } })
       }
-      return readDriveConfig()
+      return { ...(await readDriveConfig(user.id)), isAdmin }
     }),
   )
+
+// Deixar de usar as chaves próprias (volta às da app, se houver).
+export const clearMyDriveConfig = createServerFn({ method: 'POST' }).handler(() =>
+  safely('clearMyDriveConfig', async () => {
+    const user = await currentUser()
+    const { db } = await server()
+    const keys = Object.values(DRIVE_KEYS).map((k) => userKey(user.id, k))
+    await db.delete(appSetting).where(inArray(appSetting.key, keys))
+    return { ...(await readDriveConfig(user.id)), isAdmin: (user as { role?: string }).role === 'admin' }
+  }),
+)

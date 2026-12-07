@@ -5,29 +5,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { saveDriveConfig } from "@/server/avaliacoes";
+import { clearMyDriveConfig, saveDriveConfig } from "@/server/avaliacoes";
 import { resetDriveConfig } from "./googleDrive";
 import { userMessage } from "./assessmentMeta";
 
 const fieldStyles = "bg-white/5 border-white/10 text-white placeholder:text-[#8fb4cc]";
 const CONSOLE = "https://console.cloud.google.com";
 
-// Assistente para o admin ligar o "Guardar no Drive" (uma vez, vale para todos os professores).
-// Os passos na Google Cloud Console não podem ser feitos pela app; aqui ficam explicados com links
-// diretos, e no fim o admin cola as três chaves.
-export default function DriveSetupDialog({ open, onOpenChange, current, onSaved }) {
+// Assistente para ligar o "Guardar no Drive". Cada professor pode criar e colar as suas próprias
+// chaves (só ele as usa); o admin pode também pôr as chaves da app, que valem para todos os que não
+// têm chaves próprias. Os passos na Google Cloud Console não podem ser feitos pela app; aqui ficam
+// explicados com links diretos, e no fim cola-se as três chaves.
+export default function DriveSetupDialog({ open, onOpenChange, current, isAdmin = false, onSaved }) {
+  const [scope, setScope] = useState("mine");
   const [clientId, setClientId] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [appId, setAppId] = useState("");
   const [saving, setSaving] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
+  const source = current?.source || "none";
+
   useEffect(() => {
     if (!open) return;
-    setClientId(current?.clientId || "");
-    setApiKey(current?.apiKey || "");
-    setAppId(current?.appId || "");
-  }, [open, current]);
+    setScope(isAdmin && source !== "mine" ? "app" : "mine");
+  }, [open, isAdmin, source]);
+
+  // Só mostra as chaves que se estão a editar (as minhas ou as da app).
+  useEffect(() => {
+    if (!open) return;
+    const same = source === scope;
+    setClientId(same ? current?.clientId || "" : "");
+    setApiKey(same ? current?.apiKey || "" : "");
+    setAppId(same ? current?.appId || "" : "");
+  }, [open, scope, source, current]);
 
   const copy = (text) => {
     navigator.clipboard?.writeText(text);
@@ -37,13 +48,34 @@ export default function DriveSetupDialog({ open, onOpenChange, current, onSaved 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await saveDriveConfig({ data: { clientId, apiKey, appId } });
+      await saveDriveConfig({ data: { scope, clientId, apiKey, appId } });
       resetDriveConfig();
-      toast({ title: "Google Drive ligado.", description: "Carrega outra vez em \"Guardar no Drive\" para escolheres a pasta." });
+      toast({
+        title: scope === "mine" ? "As tuas chaves foram guardadas." : "Google Drive ligado para todos.",
+        description: "Carrega outra vez em \"Guardar no Drive\" para escolheres a conta e a pasta.",
+      });
       onOpenChange(false);
       onSaved?.();
     } catch (error) {
       toast({ title: userMessage(error, "Não foi possível guardar. Confirma as três chaves."), variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClear = async () => {
+    setSaving(true);
+    try {
+      const config = await clearMyDriveConfig();
+      resetDriveConfig();
+      toast({
+        title: "Deixaste de usar as tuas chaves.",
+        description: config.enabled ? "Passas a usar as chaves da app." : "O Drive fica desligado até pores chaves outra vez.",
+      });
+      onOpenChange(false);
+      onSaved?.();
+    } catch (error) {
+      toast({ title: userMessage(error, "Não foi possível apagar as chaves."), variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -72,10 +104,42 @@ export default function DriveSetupDialog({ open, onOpenChange, current, onSaved 
         <DialogHeader>
           <DialogTitle className="text-white">Ligar o Google Drive</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
-            Faz-se uma vez e vale para todos os professores. É gratuito e não precisa de cartão. A app só
-            terá acesso à pasta que cada professor escolher e aos ficheiros que ela própria criar.
+            {scope === "mine"
+              ? "Cria as tuas próprias chaves no teu projeto Google e cola-as no fim. Só tu as usas. "
+              : "Estas chaves valem para todos os professores que não tenham chaves próprias. "}
+            É gratuito e não precisa de cartão. A app só tem acesso à pasta que escolheres e aos ficheiros
+            que ela própria criar.
           </DialogDescription>
         </DialogHeader>
+
+        {isAdmin ? (
+          <div className="flex gap-1 rounded-full glass-inset p-1 text-xs" role="radiogroup" aria-label="Para quem são as chaves">
+            {[
+              ["mine", "Só para mim"],
+              ["app", "Para todos os professores"],
+            ].map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={scope === value}
+                onClick={() => setScope(value)}
+                className={`flex-1 rounded-full px-3 py-1.5 ${scope === value ? "glass-chip-on font-semibold" : "text-sky-100/75 hover:text-white"}`}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <p className="rounded-xl bg-sky-200/10 px-3 py-2 text-xs text-sky-100/80">
+          {source === "mine"
+            ? "Estás a usar as tuas próprias chaves."
+            : source === "app"
+              ? "Neste momento usas as chaves da app. Só precisas de criar as tuas se quiseres usar o teu próprio projeto Google."
+              : "O Drive ainda não está ligado. Segue os passos abaixo (cerca de 5 minutos)."}{" "}
+          Para guardar noutro Drive não precisas de chaves novas: usa "mudar de conta" por baixo do botão.
+        </p>
 
         <ol className="space-y-2">
           <Step n={1} title="Ativar a Drive API e a Picker API" link={`${CONSOLE}/apis/library/drive.googleapis.com`}>
@@ -88,8 +152,8 @@ export default function DriveSetupDialog({ open, onOpenChange, current, onSaved 
           </Step>
           <Step n={2} title="Ecrã de consentimento" link={`${CONSOLE}/auth/overview`}>
             Em "Google Auth Platform", se for a primeira vez, preenche o nome da app e o teu email. Em
-            "Público-alvo" escolhe "Externo" e carrega em "Publicar app" (ou junta os emails dos professores
-            como utilizadores de teste).
+            "Público-alvo" escolhe "Externo" e carrega em "Publicar app" (ou junta como utilizadores de
+            teste os emails das contas Google que vão guardar ficheiros).
           </Step>
           <Step n={3} title="ID do cliente OAuth" link={`${CONSOLE}/auth/clients`}>
             Em "Clientes", cria um cliente do tipo <b>Aplicação Web</b> (ou abre o que já usas para entrar com
@@ -127,12 +191,17 @@ export default function DriveSetupDialog({ open, onOpenChange, current, onSaved 
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          {source === "mine" && scope === "mine" ? (
+            <Button variant="ghost" onClick={handleClear} disabled={saving} className="mr-auto text-red-200/90 hover:bg-white/10 hover:text-white">
+              Deixar de usar as minhas chaves
+            </Button>
+          ) : null}
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-sky-100/80 hover:bg-white/10 hover:text-white">
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={saving || !clientId || !apiKey || !appId} className="glass-chip-on font-semibold">
-            {saving ? "A guardar…" : "Guardar e ligar"}
+            {saving ? "A guardar…" : scope === "mine" ? "Guardar as minhas chaves" : "Guardar para todos"}
           </Button>
         </div>
       </DialogContent>

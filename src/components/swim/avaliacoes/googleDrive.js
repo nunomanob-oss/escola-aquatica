@@ -19,20 +19,33 @@ export class DriveNotConfigured extends Error {
   }
 }
 
-// Estado da configuração (para mostrar o assistente ao admin).
+// Estado da configuração (para mostrar o assistente e de onde vêm as chaves).
 export async function driveStatus() {
   try {
     const config = await loadConfig();
-    return { enabled: config.enabled, isAdmin: config.isAdmin, config };
+    return { enabled: config.enabled, isAdmin: config.isAdmin, source: config.source, config };
   } catch {
-    return { enabled: false, isAdmin: false, config: null };
+    return { enabled: false, isAdmin: false, source: "none", config: null };
   }
 }
 
-// Depois de o admin guardar as chaves, volta a ler a configuração.
+// Depois de mudar as chaves, volta a ler a configuração e esquece a sessão e a pasta da Google.
 export function resetDriveConfig() {
   configPromise = null;
+  forgetAccount();
+}
+
+// "Mudar de conta Google": esquece a sessão atual e a pasta; o próximo envio pede a conta.
+export function forgetAccount() {
+  if (token && window.google?.accounts?.oauth2?.revoke) {
+    try {
+      window.google.accounts.oauth2.revoke(token.value, () => {});
+    } catch {
+      /* ignora */
+    }
+  }
   token = null;
+  forgetFolder();
 }
 
 export function rememberedFolder() {
@@ -50,11 +63,16 @@ export function forgetFolder() {
 // Guarda o ficheiro na pasta lembrada ou, se não houver (ou changeFolder), pede para escolher.
 // build: async () => { blob, name, title }. Só é chamado depois do login e da pasta, para a janela
 // da Google abrir logo a seguir ao clique. Devolve { link, folder } ou null se o professor cancelar.
-export async function saveToDrive(build, { changeFolder = false } = {}) {
+// switchAccount: mostra a lista de contas Google para escolher outra (e outra pasta).
+export async function saveToDrive(build, { changeFolder = false, switchAccount = false } = {}) {
   const config = await loadConfig();
   if (!config.enabled) throw new DriveNotConfigured(config.isAdmin);
   await Promise.all([loadScript("https://accounts.google.com/gsi/client"), loadPicker()]);
-  const accessToken = await getToken(config.clientId);
+  if (switchAccount) {
+    forgetAccount();
+    changeFolder = true;
+  }
+  const accessToken = await getToken(config.clientId, { selectAccount: switchAccount });
 
   let folder = changeFolder ? null : rememberedFolder();
   if (!folder) {
@@ -121,7 +139,7 @@ async function loadPicker() {
 }
 
 // Janela de login da Google. Na primeira vez pede autorização; depois é quase sempre imediato.
-function getToken(clientId) {
+function getToken(clientId, { selectAccount = false } = {}) {
   if (token && token.expiresAt > Date.now() + 60_000) return Promise.resolve(token.value);
   return new Promise((resolve, reject) => {
     const client = window.google.accounts.oauth2.initTokenClient({
@@ -138,7 +156,7 @@ function getToken(clientId) {
       error_callback: (error) =>
         reject(new Error(error?.type === "popup_closed" ? "CANCELADO" : "Não foi possível entrar na conta Google.")),
     });
-    client.requestAccessToken(token ? { prompt: "" } : {});
+    client.requestAccessToken(selectAccount ? { prompt: "select_account" } : token ? { prompt: "" } : {});
   });
 }
 

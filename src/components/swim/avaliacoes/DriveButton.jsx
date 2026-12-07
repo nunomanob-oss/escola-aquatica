@@ -6,12 +6,13 @@ import DriveSetupDialog from "./DriveSetupDialog";
 import { DriveNotConfigured, driveStatus, prepareDrive, rememberedFolder, saveToDrive } from "./googleDrive";
 
 // Botão "Guardar no Drive" com a pasta lembrada por baixo e a opção de a mudar.
-// Se o Drive ainda não estiver ligado: o admin vê o assistente; um professor é avisado.
+// Se o Drive ainda não estiver ligado, abre o assistente (qualquer professor pode pôr as suas chaves).
+// Por baixo: mudar a pasta, mudar de conta Google e configurar as chaves.
 // build: async () => { blob, name, title }
 export default function DriveButton({ build, label = "Guardar no Drive", className = "" }) {
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState(null);
-  const [status, setStatus] = useState({ enabled: false, isAdmin: false, config: null });
+  const [status, setStatus] = useState({ enabled: false, isAdmin: false, source: "none", config: null });
   const [setupOpen, setSetupOpen] = useState(false);
 
   const refresh = () => driveStatus().then(setStatus);
@@ -22,15 +23,15 @@ export default function DriveButton({ build, label = "Guardar no Drive", classNa
     refresh();
   }, []);
 
-  const run = async (changeFolder) => {
+  const run = async ({ changeFolder = false, switchAccount = false } = {}) => {
     if (busy) return;
-    if (!status.enabled && status.isAdmin) {
+    if (!status.enabled) {
       setSetupOpen(true);
       return;
     }
     setBusy(true);
     try {
-      const result = await saveToDrive(build, { changeFolder });
+      const result = await saveToDrive(build, { changeFolder, switchAccount });
       if (!result) return; // cancelou a escolha da pasta
       setFolder(result.folder);
       sonnerToast.success(`Guardado no Drive, na pasta "${result.folder.name}".`, {
@@ -40,11 +41,7 @@ export default function DriveButton({ build, label = "Guardar no Drive", classNa
     } catch (error) {
       if (error?.message === "CANCELADO") return;
       if (error instanceof DriveNotConfigured) {
-        if (error.isAdmin) setSetupOpen(true);
-        else
-          sonnerToast.error("O Google Drive ainda não está ligado a esta app.", {
-            description: "Pede ao administrador para o ligar (é feito uma vez para todos).",
-          });
+        setSetupOpen(true);
         return;
       }
       sonnerToast.error(error?.message || "Não foi possível guardar no Drive.");
@@ -55,26 +52,30 @@ export default function DriveButton({ build, label = "Guardar no Drive", classNa
 
   return (
     <div className={`flex flex-col items-start gap-0.5 ${className}`}>
-      <Button onClick={() => run(false)} disabled={busy} className="glass-chip rounded-md">
+      <Button onClick={() => run()} disabled={busy} className="glass-chip rounded-md">
         <CloudUpload className="w-4 h-4 mr-1" />
         {busy ? "A guardar…" : label}
       </Button>
-      <div className="flex gap-2 px-1 text-[11px] text-sky-100/60">
+      <div className="flex flex-wrap gap-x-2 px-1 text-[11px] text-sky-100/60">
         {folder && status.enabled ? (
-          <button type="button" onClick={() => run(true)} disabled={busy} className="max-w-48 truncate hover:text-white" title="Mudar a pasta do Drive">
+          <button type="button" onClick={() => run({ changeFolder: true })} disabled={busy} className="max-w-48 truncate hover:text-white" title="Mudar a pasta do Drive">
             Pasta: {folder.name} · mudar
           </button>
         ) : null}
-        {status.isAdmin ? (
-          <button type="button" onClick={() => setSetupOpen(true)} className="hover:text-white">
-            {status.enabled ? "configurar" : "Ligar o Drive (admin)"}
+        {status.enabled ? (
+          <button type="button" onClick={() => run({ switchAccount: true })} disabled={busy} className="hover:text-white" title="Entrar com outra conta Google e escolher a pasta">
+            mudar de conta
           </button>
         ) : null}
+        <button type="button" onClick={() => setSetupOpen(true)} className="hover:text-white">
+          {status.source === "mine" ? "as minhas chaves" : status.enabled ? "chaves" : "Ligar o Drive"}
+        </button>
       </div>
       <DriveSetupDialog
         open={setupOpen}
         onOpenChange={setSetupOpen}
         current={status.config}
+        isAdmin={status.isAdmin}
         onSaved={() => {
           refresh();
           prepareDrive();
