@@ -78,7 +78,7 @@ export const ASSESSMENT_TEMPLATES = [
     criteriaTitle: "Avaliação final de B1/B2",
     criteria: [
       "Realiza 50 metros na técnica de crol, efetuando as partidas e viragens regulamentares.",
-      "Realiza 50 metros na técnica de crol, efetuando as partidas e viragens regulamentares.",
+      "Realiza 50 metros na técnica de costas, efetuando as partidas e viragens regulamentares.",
       "Nada a técnica de crol, respeitando as diferentes fases do trajeto motor subaquático dos MS e realizando a recuperação com o cotovelo alto, sem comprometer a coordenação global e o alinhamento corporal.",
       "Nada a técnica de costas, respeitando as diferentes fases do trajeto motor subaquático dos MS, sem comprometer a coordenação global e o alinhamento corporal.",
       "Após arranque, realiza 20 metros de condução de bola, terminando com a técnica de paragem.",
