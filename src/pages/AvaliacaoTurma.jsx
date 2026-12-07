@@ -323,7 +323,7 @@ export default function AvaliacaoTurma({ turmaId }) {
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr className="bg-white/5">
-                        <th className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left align-bottom font-semibold text-[#d6ecf8] min-w-44">
+                        <th className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left align-bottom font-semibold text-[#d6ecf8] min-w-28 sm:min-w-44">
                           Aluno
                         </th>
                         {group.criteria.map((c, i) => (
@@ -335,7 +335,7 @@ export default function AvaliacaoTurma({ turmaId }) {
                             <span className="mx-auto mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-sky-200/15 text-xs font-semibold text-[#9fd8ff]">
                               {i + 1}
                             </span>
-                            <span className="line-clamp-3 w-28 text-[11px] leading-tight text-sky-100/70">{c.label}</span>
+                            <span className="line-clamp-3 w-20 sm:w-28 text-[11px] leading-tight text-sky-100/70">{c.label}</span>
                           </th>
                         ))}
                         {hasENe ? (
@@ -354,10 +354,10 @@ export default function AvaliacaoTurma({ turmaId }) {
                           <tr key={student.id} className="border-t border-white/5 hover:bg-white/[0.03]">
                             <th
                               scope="row"
-                              className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left font-medium text-white"
+                              className="sticky left-0 z-10 bg-[#0f2638] px-3 py-2 text-left text-sm font-medium leading-tight text-white"
                             >
                               {student.number ? (
-                                <span className="mr-2 text-[11px] tabular-nums text-[#8fb4cc]">{student.number}</span>
+                                <span className="block text-[11px] tabular-nums text-[#8fb4cc] sm:mr-2 sm:inline">{student.number}</span>
                               ) : null}
                               {student.name}
                             </th>

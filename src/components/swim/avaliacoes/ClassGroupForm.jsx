@@ -111,7 +111,7 @@ export default function ClassGroupForm({ open, onOpenChange, levels, group, onSa
         <DialogHeader>
           <DialogTitle className="text-white">{group ? "Editar turma" : "Nova turma"}</DialogTitle>
           <DialogDescription className="text-[#8fb4cc]">
-            Os alunos ficam só com o nome. Ninguém além de ti vê esta turma.
+            Dos alunos guarda-se só o nº de sócio e o nome. Ninguém além de ti vê esta turma.
           </DialogDescription>
         </DialogHeader>
 
