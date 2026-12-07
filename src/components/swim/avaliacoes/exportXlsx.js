@@ -101,6 +101,31 @@ function addSheet(workbook, group, assessment, usedNames) {
       style(cell, { align: c.type === "texto" ? "left" : "center" });
     });
   });
+
+  // Cores das respostas (verde = E / Atingido, vermelho = NE / Não atingido), com formatação
+  // condicional: as cores também mudam quando se edita a célula no Google Sheets ou no Excel.
+  // Vai além dos alunos atuais para apanhar alunos acrescentados depois na folha.
+  if (criteria.length) {
+    const lastRow = 8 + Math.max(group.students.length, 1) - 1 + 30;
+    const ref = `${colLetter(4)}8:${colLetter(3 + criteria.length)}${lastRow}`;
+    const fill = (argb) => ({ fill: { type: "pattern", pattern: "solid", bgColor: { argb }, fgColor: { argb } } });
+    sheet.addConditionalFormatting({
+      ref,
+      rules: [
+        { type: "cellIs", operator: "equal", formulae: ['"E"'], priority: 1, style: { ...fill("FFB7E1CD"), font: { color: { argb: "FF0B5D1E" }, bold: true } } },
+        { type: "cellIs", operator: "equal", formulae: ['"NE"'], priority: 2, style: { ...fill("FFF4C7C3"), font: { color: { argb: "FF9C0006" }, bold: true } } },
+        { type: "cellIs", operator: "equal", formulae: ['"Atingido"'], priority: 3, style: fill("FFB7E1CD") },
+        { type: "cellIs", operator: "equal", formulae: ['"Não atingido"'], priority: 4, style: fill("FFF4C7C3") },
+      ],
+    });
+  }
+}
+
+// 1 -> A, 27 -> AA
+function colLetter(n) {
+  let s = "";
+  for (; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+  return s;
 }
 
 async function save(workbook, name) {
