@@ -45,7 +45,9 @@ function addSheet(workbook, group, assessment, usedNames) {
   sheet.getColumn(2).width = 10;
   sheet.getColumn(3).width = 42.43;
   criteria.forEach((c, i) => {
-    sheet.getColumn(4 + i).width = c.type === "texto" ? 24 : 12.57;
+    // Critérios na vertical: cada linha leva ~26 caracteres; critérios longos precisam de colunas mais largas.
+    const lines = Math.ceil((c.label.length + 3) / 26);
+    sheet.getColumn(4 + i).width = c.type === "texto" ? 24 : Math.max(12.57, lines * 2.6 + 1.5);
   });
   sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
 
