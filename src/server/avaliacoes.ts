@@ -241,37 +241,25 @@ export const deleteAssessment = createServerFn({ method: 'POST' })
 // Configuração pública (Google Picker + Drive API com o scope drive.file). O ID de cliente, a chave
 // da Picker API e o número do projeto vão para o browser de qualquer forma: não são segredos.
 // O admin cola-os no ecrã de configuração (tabela app_setting); o .env serve de alternativa.
-const DRIVE_KEYS = {
-  clientId: 'google_drive_client_id',
-  apiKey: 'google_picker_api_key',
-  appId: 'google_project_number',
-} as const
+// O "Guardar no Drive" só precisa do ID do cliente OAuth (a app cria a sua pasta no Drive).
+const DRIVE_CLIENT_KEY = 'google_drive_client_id'
 
 const userKey = (userId: string, key: string) => `user:${userId}:${key}`
 
 type DriveSource = 'mine' | 'app' | 'none'
 
-// As chaves do próprio professor (se as tiver posto) valem antes das da app.
+// O ID do próprio professor (se o tiver posto) vale antes do da app.
 async function readDriveConfig(userId: string) {
   const { db } = await server()
-  const rows = await db.select().from(appSetting)
+  const rows = await db
+    .select()
+    .from(appSetting)
+    .where(inArray(appSetting.key, [DRIVE_CLIENT_KEY, userKey(userId, DRIVE_CLIENT_KEY)]))
   const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]))
-  const mine = {
-    clientId: stored[userKey(userId, DRIVE_KEYS.clientId)] || '',
-    apiKey: stored[userKey(userId, DRIVE_KEYS.apiKey)] || '',
-    appId: stored[userKey(userId, DRIVE_KEYS.appId)] || '',
-  }
-  const app = {
-    clientId: stored[DRIVE_KEYS.clientId] || process.env.GOOGLE_CLIENT_ID || '',
-    apiKey: stored[DRIVE_KEYS.apiKey] || process.env.GOOGLE_PICKER_API_KEY || '',
-    appId: stored[DRIVE_KEYS.appId] || process.env.GOOGLE_PROJECT_NUMBER || '',
-  }
-  const complete = (c: typeof mine) => Boolean(c.clientId && c.apiKey && c.appId)
-  const hasMine = complete(mine)
-  const hasApp = complete(app)
-  const source: DriveSource = hasMine ? 'mine' : hasApp ? 'app' : 'none'
-  const chosen = hasMine ? mine : hasApp ? app : { clientId: '', apiKey: '', appId: '' }
-  return { enabled: source !== 'none', source, hasAppKeys: hasApp, ...chosen }
+  const mine = stored[userKey(userId, DRIVE_CLIENT_KEY)] || ''
+  const app = stored[DRIVE_CLIENT_KEY] || process.env.GOOGLE_CLIENT_ID || ''
+  const source: DriveSource = mine ? 'mine' : app ? 'app' : 'none'
+  return { enabled: source !== 'none', source, hasAppKeys: Boolean(app), clientId: mine || app }
 }
 
 export const getDriveConfig = createServerFn({ method: 'GET' }).handler(() =>
@@ -289,39 +277,33 @@ const driveConfigInput = z.object({
     .trim()
     .max(200)
     .regex(/^[\w.-]+\.apps\.googleusercontent\.com$/, 'O ID do cliente termina em .apps.googleusercontent.com'),
-  apiKey: z.string().trim().min(20, 'A chave de API parece incompleta').max(100),
-  appId: z.string().trim().regex(/^\d{5,20}$/, 'O número do projeto só tem algarismos'),
 })
 
-// Cada professor pode guardar as suas próprias chaves (scope 'mine').
-// As chaves da app (scope 'app'), que valem para todos, só o admin as muda.
+// Cada professor pode guardar o seu próprio ID (scope 'mine').
+// O ID da app (scope 'app'), que vale para todos, só o admin o muda.
 export const saveDriveConfig = createServerFn({ method: 'POST' })
   .validator(driveConfigInput)
   .handler(({ data }) =>
     safely('saveDriveConfig', async () => {
       const user = await currentUser()
       const isAdmin = (user as { role?: string }).role === 'admin'
-      if (data.scope === 'app' && !isAdmin) throw new UserError('Só o administrador pode mudar as chaves da app.')
+      if (data.scope === 'app' && !isAdmin) throw new UserError('Só o administrador pode mudar o ID da app.')
       const { db } = await server()
-      for (const [field, base] of Object.entries(DRIVE_KEYS)) {
-        const key = data.scope === 'mine' ? userKey(user.id, base) : base
-        const value = data[field as keyof typeof DRIVE_KEYS]
-        await db
-          .insert(appSetting)
-          .values({ key, value, updatedById: user.id })
-          .onConflictDoUpdate({ target: appSetting.key, set: { value, updatedById: user.id, updatedAt: new Date() } })
-      }
+      const key = data.scope === 'mine' ? userKey(user.id, DRIVE_CLIENT_KEY) : DRIVE_CLIENT_KEY
+      await db
+        .insert(appSetting)
+        .values({ key, value: data.clientId, updatedById: user.id })
+        .onConflictDoUpdate({ target: appSetting.key, set: { value: data.clientId, updatedById: user.id, updatedAt: new Date() } })
       return { ...(await readDriveConfig(user.id)), isAdmin }
     }),
   )
 
-// Deixar de usar as chaves próprias (volta às da app, se houver).
+// Deixar de usar o ID próprio (volta ao da app, se houver).
 export const clearMyDriveConfig = createServerFn({ method: 'POST' }).handler(() =>
   safely('clearMyDriveConfig', async () => {
     const user = await currentUser()
     const { db } = await server()
-    const keys = Object.values(DRIVE_KEYS).map((k) => userKey(user.id, k))
-    await db.delete(appSetting).where(inArray(appSetting.key, keys))
+    await db.delete(appSetting).where(eq(appSetting.key, userKey(user.id, DRIVE_CLIENT_KEY)))
     return { ...(await readDriveConfig(user.id)), isAdmin: (user as { role?: string }).role === 'admin' }
   }),
 )

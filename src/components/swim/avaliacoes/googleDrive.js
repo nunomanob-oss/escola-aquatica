@@ -1,13 +1,18 @@
 import { getDriveConfig } from "@/server/avaliacoes";
 import { XLSX_MIME } from "./exportXlsx";
 
-// "Guardar no Drive": o professor entra com a conta Google, escolhe uma pasta (Google Picker)
-// e a app cria lá um Google Sheet convertido do Excel (mantém cores, larguras e células unidas).
-// Usa só o scope drive.file: a app vê apenas a pasta escolhida e os ficheiros que ela própria cria.
+// "Guardar no Drive": o professor entra com a conta Google e a app guarda um Google Sheet
+// (convertido do Excel, mantém cores, larguras e células unidas) na pasta FOLDER_NAME, que ela
+// própria cria no Drive dessa conta. A pasta pode ser renomeada ou movida no Drive.
+// Usa só o scope drive.file: a app vê apenas a pasta e os ficheiros que ela própria criou.
+// Basta o ID do cliente OAuth (sem chave de API nem Google Picker).
 // Tudo corre no browser; o servidor da app não recebe nem guarda tokens da Google.
 
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
 const FOLDER_KEY = "avaliacoes.drivePasta";
+export const FOLDER_NAME = "Escola Aquática - Avaliações";
+const FOLDER_MIME = "application/vnd.google-apps.folder";
+const API = "https://www.googleapis.com/drive/v3/files";
 
 let configPromise = null;
 let token = null; // { value, expiresAt }
@@ -60,39 +65,63 @@ export function forgetFolder() {
   localStorage.removeItem(FOLDER_KEY);
 }
 
-// Guarda o ficheiro na pasta lembrada ou, se não houver (ou changeFolder), pede para escolher.
-// build: async () => { blob, name, title }. Só é chamado depois do login e da pasta, para a janela
-// da Google abrir logo a seguir ao clique. Devolve { link, folder } ou null se o professor cancelar.
-// switchAccount: mostra a lista de contas Google para escolher outra (e outra pasta).
-export async function saveToDrive(build, { changeFolder = false, switchAccount = false } = {}) {
+export function folderLink(folder) {
+  return `https://drive.google.com/drive/folders/${folder.id}`;
+}
+
+// Guarda o ficheiro na pasta da app (encontra-a ou cria-a na primeira vez).
+// build: async () => { blob, name, title }. Só é chamado depois do login, para a janela da Google
+// abrir logo a seguir ao clique. Devolve { link, folder }.
+// switchAccount: mostra a lista de contas Google para guardar noutro Drive.
+export async function saveToDrive(build, { switchAccount = false } = {}) {
   const config = await loadConfig();
   if (!config.enabled) throw new DriveNotConfigured(config.isAdmin);
-  await Promise.all([loadScript("https://accounts.google.com/gsi/client"), loadPicker()]);
-  if (switchAccount) {
-    forgetAccount();
-    changeFolder = true;
-  }
+  await loadScript("https://accounts.google.com/gsi/client");
+  if (switchAccount) forgetAccount();
   const accessToken = await getToken(config.clientId, { selectAccount: switchAccount });
 
-  let folder = changeFolder ? null : rememberedFolder();
-  if (!folder) {
-    folder = await pickFolder(config, accessToken);
-    if (!folder) return null;
-    localStorage.setItem(FOLDER_KEY, JSON.stringify(folder));
-  }
+  let folder = rememberedFolder() || (await findOrCreateFolder(accessToken));
+  localStorage.setItem(FOLDER_KEY, JSON.stringify(folder));
 
   const file = await build();
   try {
-    const link = await upload(file, folder.id, accessToken);
-    return { link, folder };
+    return { link: await upload(file, folder.id, accessToken), folder };
   } catch (error) {
-    // A pasta lembrada pode ter sido apagada ou o acesso retirado: volta a pedir a pasta uma vez.
-    if (!changeFolder && error.status === 404) {
-      forgetFolder();
-      return saveToDrive(async () => file, { changeFolder: true });
-    }
+    // A pasta foi apagada (ou é de outra conta): procura ou cria outra vez, uma vez.
+    if (error.status !== 404) throw error;
+    forgetFolder();
+    folder = await findOrCreateFolder(accessToken);
+    localStorage.setItem(FOLDER_KEY, JSON.stringify(folder));
+    return { link: await upload(file, folder.id, accessToken), folder };
+  }
+}
+
+async function driveFetch(url, accessToken, init = {}) {
+  const response = await fetch(url, {
+    ...init,
+    headers: { Authorization: `Bearer ${accessToken}`, ...(init.headers || {}) },
+  });
+  if (!response.ok) {
+    if (response.status === 401) token = null;
+    const error = new Error("A Google recusou o pedido ao Drive.");
+    error.status = response.status;
     throw error;
   }
+  return response.json();
+}
+
+// Com drive.file a pesquisa só vê o que a app criou: se já houver a pasta (mesmo renomeada ou
+// movida, pela propriedade escolaAquatica), usa-a; senão cria-a na raiz do Drive.
+async function findOrCreateFolder(accessToken) {
+  const q = `mimeType='${FOLDER_MIME}' and trashed=false and appProperties has { key='escolaAquatica' and value='avaliacoes' }`;
+  const found = await driveFetch(`${API}?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1&orderBy=createdTime`, accessToken);
+  if (found.files?.length) return { id: found.files[0].id, name: found.files[0].name };
+  const created = await driveFetch(`${API}?fields=id,name`, accessToken, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: FOLDER_NAME, mimeType: FOLDER_MIME, appProperties: { escolaAquatica: "avaliacoes" } }),
+  });
+  return { id: created.id, name: created.name };
 }
 
 // Carrega a configuração e os scripts da Google ao abrir a página, para que o clique no botão
@@ -100,7 +129,7 @@ export async function saveToDrive(build, { changeFolder = false, switchAccount =
 export async function prepareDrive() {
   try {
     const config = await loadConfig();
-    if (config.enabled) await Promise.all([loadScript("https://accounts.google.com/gsi/client"), loadPicker()]);
+    if (config.enabled) await loadScript("https://accounts.google.com/gsi/client");
     return config.enabled;
   } catch {
     return false;
@@ -132,12 +161,6 @@ function loadScript(src) {
   });
 }
 
-async function loadPicker() {
-  await loadScript("https://apis.google.com/js/api.js");
-  if (window.google?.picker) return;
-  await new Promise((resolve) => window.gapi.load("picker", resolve));
-}
-
 // Janela de login da Google. Na primeira vez pede autorização; depois é quase sempre imediato.
 function getToken(clientId, { selectAccount = false } = {}) {
   if (token && token.expiresAt > Date.now() + 60_000) return Promise.resolve(token.value);
@@ -160,40 +183,6 @@ function getToken(clientId, { selectAccount = false } = {}) {
   });
 }
 
-function pickFolder(config, accessToken) {
-  const { picker } = window.google;
-  return new Promise((resolve) => {
-    const view = new picker.DocsView(picker.ViewId.FOLDERS)
-      .setIncludeFolders(true)
-      .setSelectFolderEnabled(true)
-      .setMimeTypes("application/vnd.google-apps.folder");
-    const shared = new picker.DocsView(picker.ViewId.FOLDERS)
-      .setIncludeFolders(true)
-      .setSelectFolderEnabled(true)
-      .setEnableDrives(true)
-      .setMimeTypes("application/vnd.google-apps.folder");
-    new picker.PickerBuilder()
-      .setTitle("Escolhe a pasta onde guardar as avaliações")
-      .setLocale("pt-PT")
-      .addView(view)
-      .addView(shared)
-      .enableFeature(picker.Feature.SUPPORT_DRIVES)
-      .setOAuthToken(accessToken)
-      .setDeveloperKey(config.apiKey)
-      .setAppId(config.appId)
-      .setCallback((data) => {
-        if (data.action === picker.Action.PICKED) {
-          const doc = data.docs[0];
-          resolve({ id: doc.id, name: doc.name });
-        } else if (data.action === picker.Action.CANCEL) {
-          resolve(null);
-        }
-      })
-      .build()
-      .setVisible(true);
-  });
-}
-
 // Envia o Excel e pede à Google para o converter num Google Sheet dentro da pasta.
 async function upload(file, folderId, accessToken) {
   const metadata = {
@@ -205,7 +194,7 @@ async function upload(file, folderId, accessToken) {
   body.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
   body.append("file", new Blob([file.blob], { type: XLSX_MIME }));
   const response = await fetch(
-    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink",
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink",
     { method: "POST", headers: { Authorization: `Bearer ${accessToken}` }, body },
   );
   if (!response.ok) {
