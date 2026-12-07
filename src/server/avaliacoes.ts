@@ -236,3 +236,16 @@ export const deleteAssessment = createServerFn({ method: 'POST' })
       return { id: row.id }
     }),
   )
+
+// Configuração pública para "Guardar no Drive" (Google Picker + Drive API com o scope drive.file).
+// O ID de cliente e a chave da Picker API vão para o browser de qualquer forma; aqui só se evita
+// duplicá-los no .env. Sem estas variáveis, o botão explica o que falta configurar.
+export const getDriveConfig = createServerFn({ method: 'GET' }).handler(() =>
+  safely('getDriveConfig', async () => {
+    await currentUser()
+    const clientId = process.env.GOOGLE_CLIENT_ID || ''
+    const apiKey = process.env.GOOGLE_PICKER_API_KEY || ''
+    const appId = process.env.GOOGLE_PROJECT_NUMBER || ''
+    return { enabled: Boolean(clientId && apiKey && appId), clientId, apiKey, appId }
+  }),
+)

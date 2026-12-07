@@ -11,7 +11,8 @@ import {
   studentSummary,
   userMessage,
 } from "@/components/swim/avaliacoes/assessmentMeta";
-import { downloadAssessmentXlsx } from "@/components/swim/avaliacoes/exportXlsx";
+import { buildAssessmentXlsx, downloadAssessmentXlsx } from "@/components/swim/avaliacoes/exportXlsx";
+import DriveButton from "@/components/swim/avaliacoes/DriveButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -306,8 +307,9 @@ export default function AvaliacaoTurma({ turmaId }) {
                       title="Descarrega um Excel que abre diretamente no Google Sheets"
                     >
                       <Download className="w-4 h-4 mr-1" />
-                      {exporting ? "A preparar…" : "Descarregar para Sheets"}
+                      {exporting ? "A preparar…" : "Descarregar Excel"}
                     </Button>
+                    <DriveButton build={() => buildAssessmentXlsx(group, draft)} />
                     <Button
                       onClick={handleDeleteAssessment}
                       variant="ghost"

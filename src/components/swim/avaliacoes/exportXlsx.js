@@ -12,19 +12,38 @@ const FONT = { name: "Roboto", size: 10 };
 const thin = { style: "thin", color: { argb: "FF000000" } };
 const border = { top: thin, left: thin, bottom: thin, right: thin };
 
-// Uma turma e uma avaliação -> descarrega um ficheiro.
-export async function downloadAssessmentXlsx(group, assessment) {
+export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+// Uma turma e uma avaliação -> { blob, name } (para descarregar ou guardar no Drive).
+export async function buildAssessmentXlsx(group, assessment) {
   const workbook = await newWorkbook();
   addSheet(workbook, group, assessment, new Set());
-  await save(workbook, `${fileBase(assessment?.title || DEFAULT_ASSESSMENT_TITLE)}-${fileBase(group.name)}.xlsx`);
+  const title = assessment?.title || DEFAULT_ASSESSMENT_TITLE;
+  return {
+    blob: await toBlob(workbook),
+    name: `${fileBase(title)}-${fileBase(group.name)}.xlsx`,
+    title: `${title} — ${group.name}`,
+  };
 }
 
 // Várias turmas -> um ficheiro com uma folha por turma. items: [{ group, assessment }]
-export async function downloadManyXlsx(items, title = DEFAULT_ASSESSMENT_TITLE) {
+export async function buildManyXlsx(items, title = DEFAULT_ASSESSMENT_TITLE) {
   const workbook = await newWorkbook();
   const used = new Set();
   for (const { group, assessment } of items) addSheet(workbook, group, assessment, used);
-  await save(workbook, `${fileBase(title)}-todas-as-turmas.xlsx`);
+  return {
+    blob: await toBlob(workbook),
+    name: `${fileBase(title)}-todas-as-turmas.xlsx`,
+    title: `${title} — todas as turmas`,
+  };
+}
+
+export async function downloadAssessmentXlsx(group, assessment) {
+  downloadBlob(await buildAssessmentXlsx(group, assessment));
+}
+
+export async function downloadManyXlsx(items, title) {
+  downloadBlob(await buildManyXlsx(items, title));
 }
 
 async function newWorkbook() {
@@ -128,11 +147,12 @@ function colLetter(n) {
   return s;
 }
 
-async function save(workbook, name) {
+async function toBlob(workbook) {
   const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
+  return new Blob([buffer], { type: XLSX_MIME });
+}
+
+function downloadBlob({ blob, name }) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

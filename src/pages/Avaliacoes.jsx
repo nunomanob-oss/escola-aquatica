@@ -10,7 +10,8 @@ import { entities } from "@/lib/entities";
 import { userMessage } from "@/components/swim/avaliacoes/assessmentMeta";
 import { getClassGroup, listClassGroups, saveAssessment, saveClassGroup } from "@/server/avaliacoes";
 import { parseAssessmentWorkbook } from "@/components/swim/avaliacoes/importXlsx";
-import { downloadManyXlsx } from "@/components/swim/avaliacoes/exportXlsx";
+import { buildManyXlsx, downloadManyXlsx } from "@/components/swim/avaliacoes/exportXlsx";
+import DriveButton from "@/components/swim/avaliacoes/DriveButton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Avaliacoes() {
@@ -79,15 +80,20 @@ export default function Avaliacoes() {
   };
 
   // Um ficheiro com uma folha por turma, cada uma com a avaliação mais recente.
+  const allItems = async () => {
+    const items = [];
+    for (const g of groups) {
+      const res = await getClassGroup({ data: { id: g.id } });
+      items.push({ group: res.group, assessment: res.assessments[0] || null });
+    }
+    return items;
+  };
+  const buildAll = async () => buildManyXlsx(await allItems());
+
   const downloadAll = async () => {
     setBusy(true);
     try {
-      const items = [];
-      for (const g of groups) {
-        const res = await getClassGroup({ data: { id: g.id } });
-        items.push({ group: res.group, assessment: res.assessments[0] || null });
-      }
-      await downloadManyXlsx(items);
+      await downloadManyXlsx(await allItems());
     } catch {
       toast({ title: "Não foi possível gerar o ficheiro.", variant: "destructive" });
     } finally {
@@ -129,6 +135,7 @@ export default function Avaliacoes() {
                 Descarregar todas
               </Button>
             ) : null}
+            {groups.length ? <DriveButton build={buildAll} label="Todas no Drive" /> : null}
             <Button
               onClick={() => setFormOpen(true)}
               className="flex-1 sm:flex-none glass-chip-on hover:bg-[#9fd8ff]/90 font-semibold"
