@@ -43,6 +43,20 @@
             "when": 1796600000000,
             "tag": "0005_email_verificado",
             "breakpoints": true
+        },
+        {
+            "idx": 6,
+            "version": "7",
+            "when": 1796700000000,
+            "tag": "0006_avaliacao_turmas",
+            "breakpoints": true
+        },
+        {
+            "idx": 7,
+            "version": "7",
+            "when": 1796800000000,
+            "tag": "0007_definicoes_app",
+            "breakpoints": true
         }
     ]
 }
