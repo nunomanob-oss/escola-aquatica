@@ -2,21 +2,32 @@ import React, { useEffect, useState } from "react";
 import { toast as sonnerToast } from "sonner";
 import { CloudUpload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DriveNotConfigured, prepareDrive, rememberedFolder, saveToDrive } from "./googleDrive";
+import DriveSetupDialog from "./DriveSetupDialog";
+import { DriveNotConfigured, driveStatus, prepareDrive, rememberedFolder, saveToDrive } from "./googleDrive";
 
 // Botão "Guardar no Drive" com a pasta lembrada por baixo e a opção de a mudar.
+// Se o Drive ainda não estiver ligado: o admin vê o assistente; um professor é avisado.
 // build: async () => { blob, name, title }
 export default function DriveButton({ build, label = "Guardar no Drive", className = "" }) {
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState(null);
+  const [status, setStatus] = useState({ enabled: false, isAdmin: false, config: null });
+  const [setupOpen, setSetupOpen] = useState(false);
+
+  const refresh = () => driveStatus().then(setStatus);
 
   useEffect(() => {
     setFolder(rememberedFolder());
     prepareDrive();
+    refresh();
   }, []);
 
   const run = async (changeFolder) => {
     if (busy) return;
+    if (!status.enabled && status.isAdmin) {
+      setSetupOpen(true);
+      return;
+    }
     setBusy(true);
     try {
       const result = await saveToDrive(build, { changeFolder });
@@ -29,9 +40,11 @@ export default function DriveButton({ build, label = "Guardar no Drive", classNa
     } catch (error) {
       if (error?.message === "CANCELADO") return;
       if (error instanceof DriveNotConfigured) {
-        sonnerToast.error("O Google Drive ainda não está ligado a esta app.", {
-          description: "Faltam as chaves da Google no servidor (GOOGLE_PICKER_API_KEY e GOOGLE_PROJECT_NUMBER).",
-        });
+        if (error.isAdmin) setSetupOpen(true);
+        else
+          sonnerToast.error("O Google Drive ainda não está ligado a esta app.", {
+            description: "Pede ao administrador para o ligar (é feito uma vez para todos).",
+          });
         return;
       }
       sonnerToast.error(error?.message || "Não foi possível guardar no Drive.");
@@ -46,17 +59,27 @@ export default function DriveButton({ build, label = "Guardar no Drive", classNa
         <CloudUpload className="w-4 h-4 mr-1" />
         {busy ? "A guardar…" : label}
       </Button>
-      {folder ? (
-        <button
-          type="button"
-          onClick={() => run(true)}
-          disabled={busy}
-          className="max-w-56 truncate px-1 text-[11px] text-sky-100/60 hover:text-white"
-          title="Mudar a pasta do Drive"
-        >
-          Pasta: {folder.name} · mudar
-        </button>
-      ) : null}
+      <div className="flex gap-2 px-1 text-[11px] text-sky-100/60">
+        {folder && status.enabled ? (
+          <button type="button" onClick={() => run(true)} disabled={busy} className="max-w-48 truncate hover:text-white" title="Mudar a pasta do Drive">
+            Pasta: {folder.name} · mudar
+          </button>
+        ) : null}
+        {status.isAdmin ? (
+          <button type="button" onClick={() => setSetupOpen(true)} className="hover:text-white">
+            {status.enabled ? "configurar" : "Ligar o Drive (admin)"}
+          </button>
+        ) : null}
+      </div>
+      <DriveSetupDialog
+        open={setupOpen}
+        onOpenChange={setSetupOpen}
+        current={status.config}
+        onSaved={() => {
+          refresh();
+          prepareDrive();
+        }}
+      />
     </div>
   );
 }

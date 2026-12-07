@@ -261,3 +261,11 @@ export const classAssessment = pgTable(
     index('class_assessment_owner_idx').on(table.createdById),
   ],
 )
+
+// Definições da app que o admin muda no ecrã (ex.: chaves públicas da Google para "Guardar no Drive").
+export const appSetting = pgTable('app_setting', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedById: text('updated_by_id').references(() => user.id, { onDelete: 'set null' }),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})

@@ -12,7 +12,28 @@ const FOLDER_KEY = "avaliacoes.drivePasta";
 let configPromise = null;
 let token = null; // { value, expiresAt }
 
-export class DriveNotConfigured extends Error {}
+export class DriveNotConfigured extends Error {
+  constructor(isAdmin) {
+    super("O Google Drive ainda não está configurado.");
+    this.isAdmin = isAdmin;
+  }
+}
+
+// Estado da configuração (para mostrar o assistente ao admin).
+export async function driveStatus() {
+  try {
+    const config = await loadConfig();
+    return { enabled: config.enabled, isAdmin: config.isAdmin, config };
+  } catch {
+    return { enabled: false, isAdmin: false, config: null };
+  }
+}
+
+// Depois de o admin guardar as chaves, volta a ler a configuração.
+export function resetDriveConfig() {
+  configPromise = null;
+  token = null;
+}
 
 export function rememberedFolder() {
   try {
@@ -31,7 +52,7 @@ export function forgetFolder() {
 // da Google abrir logo a seguir ao clique. Devolve { link, folder } ou null se o professor cancelar.
 export async function saveToDrive(build, { changeFolder = false } = {}) {
   const config = await loadConfig();
-  if (!config.enabled) throw new DriveNotConfigured();
+  if (!config.enabled) throw new DriveNotConfigured(config.isAdmin);
   await Promise.all([loadScript("https://accounts.google.com/gsi/client"), loadPicker()]);
   const accessToken = await getToken(config.clientId);
 

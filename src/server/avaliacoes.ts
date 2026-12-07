@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { classAssessment, classGroup } from '@/db/schema'
+import { appSetting, classAssessment, classGroup } from '@/db/schema'
 import { UserError, safely } from './errors'
 
 // Avaliação de turmas. Os alunos podem ser menores, por isso aqui a regra é mais apertada
@@ -237,15 +237,59 @@ export const deleteAssessment = createServerFn({ method: 'POST' })
     }),
   )
 
-// Configuração pública para "Guardar no Drive" (Google Picker + Drive API com o scope drive.file).
-// O ID de cliente e a chave da Picker API vão para o browser de qualquer forma; aqui só se evita
-// duplicá-los no .env. Sem estas variáveis, o botão explica o que falta configurar.
+// ---------- "Guardar no Drive" ----------
+// Configuração pública (Google Picker + Drive API com o scope drive.file). O ID de cliente, a chave
+// da Picker API e o número do projeto vão para o browser de qualquer forma: não são segredos.
+// O admin cola-os no ecrã de configuração (tabela app_setting); o .env serve de alternativa.
+const DRIVE_KEYS = {
+  clientId: 'google_drive_client_id',
+  apiKey: 'google_picker_api_key',
+  appId: 'google_project_number',
+} as const
+
+async function readDriveConfig() {
+  const { db } = await server()
+  const rows = await db.select().from(appSetting)
+  const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]))
+  const clientId = stored[DRIVE_KEYS.clientId] || process.env.GOOGLE_CLIENT_ID || ''
+  const apiKey = stored[DRIVE_KEYS.apiKey] || process.env.GOOGLE_PICKER_API_KEY || ''
+  const appId = stored[DRIVE_KEYS.appId] || process.env.GOOGLE_PROJECT_NUMBER || ''
+  return { enabled: Boolean(clientId && apiKey && appId), clientId, apiKey, appId }
+}
+
 export const getDriveConfig = createServerFn({ method: 'GET' }).handler(() =>
   safely('getDriveConfig', async () => {
-    await currentUser()
-    const clientId = process.env.GOOGLE_CLIENT_ID || ''
-    const apiKey = process.env.GOOGLE_PICKER_API_KEY || ''
-    const appId = process.env.GOOGLE_PROJECT_NUMBER || ''
-    return { enabled: Boolean(clientId && apiKey && appId), clientId, apiKey, appId }
+    const user = await currentUser()
+    const config = await readDriveConfig()
+    return { ...config, isAdmin: (user as { role?: string }).role === 'admin' }
   }),
 )
+
+const driveConfigInput = z.object({
+  clientId: z
+    .string()
+    .trim()
+    .max(200)
+    .regex(/^[\w.-]+\.apps\.googleusercontent\.com$/, 'O ID do cliente termina em .apps.googleusercontent.com'),
+  apiKey: z.string().trim().min(20, 'A chave de API parece incompleta').max(100),
+  appId: z.string().trim().regex(/^\d{5,20}$/, 'O número do projeto só tem algarismos'),
+})
+
+// Só o admin guarda a configuração; vale para todos os professores.
+export const saveDriveConfig = createServerFn({ method: 'POST' })
+  .validator(driveConfigInput)
+  .handler(({ data }) =>
+    safely('saveDriveConfig', async () => {
+      const user = await currentUser()
+      if ((user as { role?: string }).role !== 'admin') throw new UserError('Só o administrador pode configurar o Drive.')
+      const { db } = await server()
+      for (const [field, key] of Object.entries(DRIVE_KEYS)) {
+        const value = data[field as keyof typeof DRIVE_KEYS]
+        await db
+          .insert(appSetting)
+          .values({ key, value, updatedById: user.id })
+          .onConflictDoUpdate({ target: appSetting.key, set: { value, updatedById: user.id, updatedAt: new Date() } })
+      }
+      return readDriveConfig()
+    }),
+  )

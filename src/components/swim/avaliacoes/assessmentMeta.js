@@ -46,8 +46,19 @@ export function parseStudentLine(line) {
 // Mensagem de erro para o professor: as do servidor em português passam; as de validação
 // (JSON técnico, ex.: um nome demasiado comprido) dão lugar a uma mensagem simples.
 export function userMessage(error, fallback) {
-  const message = error?.message || "";
-  if (!message || /^[\[{]/.test(message.trim())) {
+  const message = (error?.message || "").trim();
+  if (!message) return fallback;
+  if (/^[\[{]/.test(message)) {
+    // Erros de validação chegam como JSON com a lista de problemas; mostra as mensagens em português.
+    try {
+      const issues = JSON.parse(message);
+      const texts = (Array.isArray(issues) ? issues : [issues])
+        .map((issue) => issue?.message)
+        .filter((text) => text && !/^(Invalid|Too|Expected|String|Required|Number)/i.test(text));
+      if (texts.length) return texts.join(" ");
+    } catch {
+      // não era JSON: segue para a mensagem simples
+    }
     if (/too_big|too big|max/i.test(message)) return `${fallback} Há algum texto demasiado comprido.`;
     return fallback;
   }
