@@ -212,3 +212,50 @@ export const classSummary = pgTable(
   },
   (table) => [index('class_summary_date_level_idx').on(table.date, table.levelId)],
 )
+
+// ---------- Avaliação de turmas ----------
+// Dados de alunos (podem ser menores): só o nome, e só o professor que criou a turma os vê.
+export type AssessmentStudent = { id: string; name: string }
+export type AssessmentCriterion = { id: string; label: string; type: 'escala' | 'sim_nao' | 'texto' }
+
+export const classGroup = pgTable(
+  'class_group',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    levelId: text('level_id'),
+    season: text('season'),
+    students: jsonb('students').$type<AssessmentStudent[]>().notNull().default([]),
+    criteria: jsonb('criteria').$type<AssessmentCriterion[]>().notNull().default([]),
+    createdById: text('created_by_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('class_group_owner_idx').on(table.createdById)],
+)
+
+export const classAssessment = pgTable(
+  'class_assessment',
+  {
+    id: text('id').primaryKey(),
+    classGroupId: text('class_group_id')
+      .notNull()
+      .references(() => classGroup.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    date: date('date', { mode: 'string' }),
+    // { [studentId]: { [criterionId]: valor } }
+    scores: jsonb('scores').$type<Record<string, Record<string, string | number | boolean | null>>>().notNull().default({}),
+    notes: text('notes'),
+    createdById: text('created_by_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('class_assessment_group_idx').on(table.classGroupId),
+    index('class_assessment_owner_idx').on(table.createdById),
+  ],
+)
