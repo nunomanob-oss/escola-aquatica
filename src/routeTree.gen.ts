@@ -24,6 +24,8 @@ import { Route as AuthedPiscinaRouteImport } from './routes/_authed/piscina'
 import { Route as AuthedTreinosRouteImport } from './routes/_authed/treinos'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as AuthedAdminUtilizadoresRouteImport } from './routes/_authed/admin/utilizadores'
+import { Route as AuthedAvaliacoesIndexRouteImport } from './routes/_authed/avaliacoes/index'
+import { Route as AuthedAvaliacoesTurmaIdRouteImport } from './routes/_authed/avaliacoes/$turmaId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -100,6 +102,16 @@ const AuthedAdminUtilizadoresRoute = AuthedAdminUtilizadoresRouteImport.update({
   path: '/utilizadores',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAvaliacoesIndexRoute = AuthedAvaliacoesIndexRouteImport.update({
+  id: '/avaliacoes/',
+  path: '/avaliacoes/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAvaliacoesTurmaIdRoute = AuthedAvaliacoesTurmaIdRouteImport.update({
+  id: '/avaliacoes/$turmaId',
+  path: '/avaliacoes/$turmaId',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -120,8 +132,10 @@ export interface FileRoutesByFullPath {
   '/piscina': typeof AuthedPiscinaRoute
   '/treinos': typeof AuthedTreinosRoute
   '/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
+  '/avaliacoes/$turmaId': typeof AuthedAvaliacoesTurmaIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin/': typeof AuthedAdminIndexRoute
+  '/avaliacoes/': typeof AuthedAvaliacoesIndexRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -136,8 +150,10 @@ export interface FileRoutesByTo {
   '/treinos': typeof AuthedTreinosRoute
   '/': typeof AuthedIndexRoute
   '/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
+  '/avaliacoes/$turmaId': typeof AuthedAvaliacoesTurmaIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin': typeof AuthedAdminIndexRoute
+  '/avaliacoes': typeof AuthedAvaliacoesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -155,8 +171,10 @@ export interface FileRoutesById {
   '/_authed/treinos': typeof AuthedTreinosRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/admin/utilizadores': typeof AuthedAdminUtilizadoresRoute
+  '/_authed/avaliacoes/$turmaId': typeof AuthedAvaliacoesTurmaIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/admin/': typeof AuthedAdminIndexRoute
+  '/_authed/avaliacoes/': typeof AuthedAvaliacoesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -174,8 +192,10 @@ export interface FileRouteTypes {
     | '/piscina'
     | '/treinos'
     | '/admin/utilizadores'
+    | '/avaliacoes/$turmaId'
     | '/api/auth/$'
     | '/admin/'
+    | '/avaliacoes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -190,8 +210,10 @@ export interface FileRouteTypes {
     | '/treinos'
     | '/'
     | '/admin/utilizadores'
+    | '/avaliacoes/$turmaId'
     | '/api/auth/$'
     | '/admin'
+    | '/avaliacoes'
   id:
     | '__root__'
     | '/_authed'
@@ -208,8 +230,10 @@ export interface FileRouteTypes {
     | '/_authed/treinos'
     | '/_authed/'
     | '/_authed/admin/utilizadores'
+    | '/_authed/avaliacoes/$turmaId'
     | '/api/auth/$'
     | '/_authed/admin/'
+    | '/_authed/avaliacoes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -328,6 +352,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminUtilizadoresRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/avaliacoes/': {
+      id: '/_authed/avaliacoes/'
+      path: '/avaliacoes'
+      fullPath: '/avaliacoes/'
+      preLoaderRoute: typeof AuthedAvaliacoesIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/avaliacoes/$turmaId': {
+      id: '/_authed/avaliacoes/$turmaId'
+      path: '/avaliacoes/$turmaId'
+      fullPath: '/avaliacoes/$turmaId'
+      preLoaderRoute: typeof AuthedAvaliacoesTurmaIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -361,6 +399,8 @@ interface AuthedRouteChildren {
   AuthedPiscinaRoute: typeof AuthedPiscinaRoute
   AuthedTreinosRoute: typeof AuthedTreinosRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedAvaliacoesTurmaIdRoute: typeof AuthedAvaliacoesTurmaIdRoute
+  AuthedAvaliacoesIndexRoute: typeof AuthedAvaliacoesIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -372,6 +412,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPiscinaRoute: AuthedPiscinaRoute,
   AuthedTreinosRoute: AuthedTreinosRoute,
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedAvaliacoesTurmaIdRoute: AuthedAvaliacoesTurmaIdRoute,
+  AuthedAvaliacoesIndexRoute: AuthedAvaliacoesIndexRoute,
 }
 
 const AuthedRouteWithChildren =

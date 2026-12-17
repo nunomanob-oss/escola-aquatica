@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, ClipboardList, Layers, LogOut, Shield, Waves } from "lucide-react";
+import { BookOpen, ClipboardCheck, ClipboardList, Layers, LogOut, Shield, Waves } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { logoutAndClear } from "./logout";
 
@@ -55,6 +55,10 @@ export default function AppNav({ theme = "pool" }) {
       <Link to="/aulas" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
         <ClipboardList className="w-4 h-4" />
         Aulas
+      </Link>
+      <Link to="/avaliacoes" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
+        <ClipboardCheck className="w-4 h-4" />
+        Avaliações
       </Link>
       {isAdmin ? (
         <Link to="/admin/utilizadores" activeProps={{ className: active }} inactiveProps={{ className: inactive }}>
