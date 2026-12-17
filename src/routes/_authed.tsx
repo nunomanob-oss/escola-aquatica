@@ -14,9 +14,10 @@ export const Route = createFileRoute('/_authed')({
 })
 
 function AuthedLayout() {
+  const { session } = Route.useRouteContext()
   return (
     <>
-      <OfflineSync />
+      <OfflineSync userId={session.user.id} />
       <Outlet />
     </>
   )
