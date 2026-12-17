@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-r
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Toaster } from '@/components/ui/sonner'
+import ServiceWorker from '@/components/swim/ServiceWorker'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -36,6 +37,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="bg-[#071c2b] text-white antialiased">
         {children}
         <Toaster />
+        <ServiceWorker />
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[{ name: 'TanStack Router', render: <TanStackRouterDevtoolsPanel /> }]}

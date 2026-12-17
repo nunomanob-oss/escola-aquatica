@@ -16,6 +16,8 @@ export function clearLocalData() {
   } catch {
     // Armazenamento bloqueado: não há nada para limpar.
   }
+  // Páginas guardadas pelo service worker (public/sw.js).
+  navigator.serviceWorker?.controller?.postMessage("clear-pages");
 }
 
 // Devolve false se o utilizador desistir (tem alterações ainda por enviar).
