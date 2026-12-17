@@ -1,13 +1,16 @@
 // Apaga todos os dados da base, volta a aplicar as migrações e corre o seed.
-// Uso: npm run db:reset
+// Uso: npm run db:reset   (recusado em produção; bases não locais pedem --confirmar-apagar-tudo)
 import "dotenv/config"
 import { spawnSync } from "node:child_process"
 import postgres from "postgres"
+import { resetBlockedReason } from "./reset-guard"
 
-const url = process.env.DATABASE_URL
-if (!url) {
-  throw new Error("DATABASE_URL não está definida. Copia .env.example para .env.")
+const blocked = resetBlockedReason(process.env, process.argv.slice(2))
+if (blocked) {
+  console.error(blocked)
+  process.exit(1)
 }
+const url = process.env.DATABASE_URL!
 
 function run(command: string, args: string[]) {
   const result = spawnSync(command, args, { stdio: "inherit", shell: process.platform === "win32" })
