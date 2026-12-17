@@ -4,6 +4,7 @@ import { asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { sendMail } from './mailer'
 import { UserError, safely } from './errors'
+import { sessionProblem } from './access'
 
 const server = () =>
   Promise.all([import('@/db'), import('@/lib/auth')]).then(([d, a]) => ({
@@ -15,9 +16,9 @@ const server = () =>
 async function requireAdmin() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) throw new UserError('Não autenticado')
-  const user = session.user as { id: string; role?: string; approved?: boolean }
-  if (user.approved === false) throw new UserError('Conta pendente de aprovação')
+  const problem = sessionProblem(session?.user as Parameters<typeof sessionProblem>[0])
+  if (problem) throw new UserError(problem)
+  const user = session!.user as { id: string; role?: string; approved?: boolean }
   if (user.role !== 'admin') throw new UserError('Sem permissão de administrador')
   return user
 }

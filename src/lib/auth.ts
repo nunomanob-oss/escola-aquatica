@@ -5,6 +5,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '@/db'
 import { sendMail } from '@/server/mailer'
+import { demoAccountsAllowed, isDemoEmail } from '@/lib/demo-accounts'
 
 const google =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -82,6 +83,10 @@ export const auth = betterAuth({
         async before(session, ctx) {
           if (!ctx) return
           const user = await ctx.context.internalAdapter.findUserById(session.userId)
+          // Contas demo (palavras-passe públicas) não entram em produção, mesmo que existam na base.
+          if (user && !demoAccountsAllowed() && isDemoEmail(user.email)) {
+            throw new APIError('FORBIDDEN', { message: 'Conta indisponível.', code: 'DEMO_ACCOUNT_DISABLED' })
+          }
           if (user && (user as { approved?: boolean }).approved === false) {
             throw new APIError('FORBIDDEN', {
               message: PENDING_MESSAGE,

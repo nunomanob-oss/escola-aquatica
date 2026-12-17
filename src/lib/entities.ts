@@ -23,6 +23,8 @@ function makeEntity(
         options: ListOptions = {},
     ) => {
         const sort = options.sort ?? undefined;
+        const limit = options.limit ?? 500;
+        const offset = Math.max(0, Number(options.cursor) || 0);
         const descending = sort?.startsWith("-") ?? false;
         const rows = await entityList({
             data: {
@@ -35,10 +37,13 @@ function makeEntity(
                           | "date")
                     : undefined,
                 descending,
-                limit: options.limit ?? 500,
+                limit,
+                offset,
             },
         });
-        return { items: rows as Row[], next_cursor: null as string | null };
+        // Página cheia: pode haver mais. O cursor é o deslocamento da página seguinte.
+        const next_cursor = rows.length === limit ? String(offset + limit) : null;
+        return { items: rows as Row[], next_cursor };
     };
 
     return {

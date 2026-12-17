@@ -5,6 +5,8 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import * as schema from '@/db/schema'
 import { UserError, safely } from './errors'
+import { canModify, guardExerciseFields, sessionProblem } from './access'
+import { parseWrite } from './entity-schemas'
 
 // O servidor (base de dados e auth) só é carregado dentro das funções de servidor,
 // para não entrar no bundle do browser.
@@ -47,18 +49,9 @@ function toColumns(table: PgTable, data: Record<string, unknown>) {
 async function currentUser() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) throw new UserError('Não autenticado')
-  if ((session.user as { approved?: boolean }).approved === false) {
-    throw new UserError('Conta pendente de aprovação')
-  }
-  return session.user as typeof session.user & { role?: string }
-}
-
-// Cada professor só altera ou apaga o que criou; o admin pode tudo.
-// Registos sem autor (biblioteca técnica e exemplos do programa CFP) só o admin altera.
-function canModify(existing: { createdById?: string | null }, user: { id: string; role?: string }) {
-  if (user.role === 'admin') return true
-  return Boolean(existing.createdById) && existing.createdById === user.id
+  const problem = sessionProblem(session?.user as Parameters<typeof sessionProblem>[0])
+  if (problem) throw new UserError(problem)
+  return session!.user as NonNullable<typeof session>['user'] & { role?: string }
 }
 
 const DENIED: Record<string, string> = {
@@ -67,18 +60,14 @@ const DENIED: Record<string, string> = {
   ClassSummary: 'Só podes alterar ou apagar os sumários que criaste.',
 }
 
-// Um professor não pode fazer passar um exercício seu por um do programa do clube ou da biblioteca.
-function guardExerciseFields(values: Record<string, unknown>, user: { role?: string }) {
-  if (user.role === 'admin') return values
-  return { ...values, isCustom: true, source: null }
-}
-
 const listInput = z.object({
   entity: z.enum(ENTITY_NAMES),
   query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
   sort: z.enum(SORTABLE).optional(),
   descending: z.boolean().default(false),
   limit: z.number().int().min(1).max(1000).default(500),
+  // Paginação: o cliente pede a página seguinte enquanto vier cheia (ver fetchAll).
+  offset: z.number().int().min(0).max(1_000_000).default(0),
 })
 
 export const entityList = createServerFn({ method: 'GET' })
@@ -103,8 +92,10 @@ export const entityList = createServerFn({ method: 'GET' })
       .select()
       .from(table)
       .where(conditions.length ? and(...conditions) : undefined)
-      .orderBy(...(order ? [order] : []))
+      // id no fim: ordem estável entre páginas.
+      .orderBy(...(order ? [order] : []), asc(columns.id))
       .limit(data.limit)
+      .offset(data.offset)
 
     return rows.map((row) => toApi(row))
   }))
@@ -125,8 +116,18 @@ export const entityWrite = createServerFn({ method: 'POST' })
     const table = TABLES[data.entity] as PgTable & Record<string, any>
     const columns = getTableColumns(table) as Record<string, any>
 
+    // Delete não leva dados; create/update são validados pelo esquema da entidade.
+    let clean: Record<string, unknown> = {}
+    if (data.op !== 'delete') {
+      try {
+        clean = parseWrite(data.entity, data.op, data.data)
+      } catch (error) {
+        const issue = error instanceof z.ZodError ? error.issues[0] : undefined
+        throw new UserError(`Dados inválidos${issue ? ` (${issue.path.join('.') || 'registo'}): ${issue.message}` : ''}`)
+      }
+    }
     const values =
-      data.entity === 'Exercise' ? guardExerciseFields(toColumns(table, data.data), user) : toColumns(table, data.data)
+      data.entity === 'Exercise' ? guardExerciseFields(toColumns(table, clean), user) : toColumns(table, clean)
 
     if (data.op === 'create') {
       const [row] = await db

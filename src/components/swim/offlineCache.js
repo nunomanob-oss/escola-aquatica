@@ -57,7 +57,8 @@ export async function fetchAll(entity, query = {}, sort) {
   const items = [];
   let cursor = null;
   do {
-    const options = cursor ? { cursor, limit: 500 } : { limit: 500, ...(sort ? { sort } : {}) };
+    // A ordenação vai em todas as páginas, para a paginação ser estável.
+    const options = { limit: 500, ...(sort ? { sort } : {}), ...(cursor ? { cursor } : {}) };
     const res = await entity.filter(query, options);
     const page = Array.isArray(res) ? res : res.items || [];
     items.push(...page);

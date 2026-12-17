@@ -75,7 +75,7 @@ export default function AddExerciseDialog({ open, onOpenChange, contents, levels
   useEffect(() => {
     if (!open || !content) return;
     let cancelled = false;
-    entities.Exercise.filter({ content }, { distinct: "subcategory", limit: 100 }).then((res) => {
+    entities.Exercise.filter({ content }, { distinct: "subcategory", limit: 1000 }).then((res) => {
       if (cancelled) return;
       const list = Array.isArray(res) ? res : res.items || [];
       setSubcategories(list.filter(Boolean).sort());
