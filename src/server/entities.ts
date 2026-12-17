@@ -6,6 +6,7 @@ import { z } from 'zod'
 import * as schema from '@/db/schema'
 import { UserError, safely } from './errors'
 import { canModify, guardExerciseFields, sessionProblem } from './access'
+import { parseWrite } from './entity-schemas'
 
 // O servidor (base de dados e auth) só é carregado dentro das funções de servidor,
 // para não entrar no bundle do browser.
@@ -65,6 +66,8 @@ const listInput = z.object({
   sort: z.enum(SORTABLE).optional(),
   descending: z.boolean().default(false),
   limit: z.number().int().min(1).max(1000).default(500),
+  // Paginação: o cliente pede a página seguinte enquanto vier cheia (ver fetchAll).
+  offset: z.number().int().min(0).max(1_000_000).default(0),
 })
 
 export const entityList = createServerFn({ method: 'GET' })
@@ -89,8 +92,10 @@ export const entityList = createServerFn({ method: 'GET' })
       .select()
       .from(table)
       .where(conditions.length ? and(...conditions) : undefined)
-      .orderBy(...(order ? [order] : []))
+      // id no fim: ordem estável entre páginas.
+      .orderBy(...(order ? [order] : []), asc(columns.id))
       .limit(data.limit)
+      .offset(data.offset)
 
     return rows.map((row) => toApi(row))
   }))
@@ -111,8 +116,18 @@ export const entityWrite = createServerFn({ method: 'POST' })
     const table = TABLES[data.entity] as PgTable & Record<string, any>
     const columns = getTableColumns(table) as Record<string, any>
 
+    // Delete não leva dados; create/update são validados pelo esquema da entidade.
+    let clean: Record<string, unknown> = {}
+    if (data.op !== 'delete') {
+      try {
+        clean = parseWrite(data.entity, data.op, data.data)
+      } catch (error) {
+        const issue = error instanceof z.ZodError ? error.issues[0] : undefined
+        throw new UserError(`Dados inválidos${issue ? ` (${issue.path.join('.') || 'registo'}): ${issue.message}` : ''}`)
+      }
+    }
     const values =
-      data.entity === 'Exercise' ? guardExerciseFields(toColumns(table, data.data), user) : toColumns(table, data.data)
+      data.entity === 'Exercise' ? guardExerciseFields(toColumns(table, clean), user) : toColumns(table, clean)
 
     if (data.op === 'create') {
       const [row] = await db
