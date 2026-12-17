@@ -21,37 +21,35 @@ import ExerciseListBlock from "./ExerciseListBlock";
 import Demo3DBlock from "./demo3d/Demo3DBlock";
 import ProgressionSteps from "./ProgressionSteps";
 import { EQUIPMENT_ICONS } from "./exerciseMeta";
+import { videoSource } from "@/lib/video-url";
 
-function embedUrl(url) {
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/);
-  return match ? `https://www.youtube.com/embed/${match[1]}` : url;
-}
 
 const Block = DetailBlock;
 
 function MediaBlock({ exercise }) {
-  const url = exercise.video_url;
+  // Só YouTube/Vimeo em iframe ou ficheiro de vídeo; outros endereços são ignorados.
+  const video = videoSource(exercise.video_url);
 
-  if (!url) {
+  if (!video) {
     // Com ilustração, a falta de vídeo não precisa de aviso.
     if (exercise.image_diagram) return null;
     return <p className="text-[11px] text-[#8fb4cc]">Sem vídeo associado a este exercício.</p>;
   }
 
-  const isEmbed = /youtube\.com|youtu\.be|vimeo\.com/.test(url);
-
   return (
     <div className="aspect-video rounded-xl overflow-hidden bg-black">
-      {isEmbed ? (
+      {video.kind === "iframe" ? (
         <iframe
-          src={embedUrl(url)}
+          src={video.src}
+          sandbox="allow-scripts allow-same-origin allow-presentation"
+          referrerPolicy="strict-origin-when-cross-origin"
           title={exercise.title}
           className="w-full h-full"
           allowFullScreen
         />
       ) : (
         <video
-          src={url}
+          src={video.src}
           controls
           autoPlay
           muted
