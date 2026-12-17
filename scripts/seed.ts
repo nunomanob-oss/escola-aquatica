@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { hashPassword } from 'better-auth/crypto'
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '../src/db'
+import { demoAccountsAllowed } from '../src/lib/demo-accounts'
 
 const DEMO_USERS = [
   {
@@ -60,6 +61,11 @@ function toRow(item: Record<string, unknown>, table: object = schema.exercise) {
 }
 
 async function seedUsers() {
+  // Em produção nunca se criam contas demo (palavras-passe conhecidas).
+  if (!demoAccountsAllowed()) {
+    console.log('Utilizadores demo: ignorados em produção (NODE_ENV=production)')
+    return
+  }
   let inserted = 0
   let skipped = 0
   for (const demo of DEMO_USERS) {

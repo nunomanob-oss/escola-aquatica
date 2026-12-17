@@ -5,6 +5,7 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import * as schema from '@/db/schema'
 import { UserError, safely } from './errors'
+import { canModify, guardExerciseFields, sessionProblem } from './access'
 
 // O servidor (base de dados e auth) só é carregado dentro das funções de servidor,
 // para não entrar no bundle do browser.
@@ -47,30 +48,15 @@ function toColumns(table: PgTable, data: Record<string, unknown>) {
 async function currentUser() {
   const { auth } = await server()
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) throw new UserError('Não autenticado')
-  if ((session.user as { approved?: boolean }).approved === false) {
-    throw new UserError('Conta pendente de aprovação')
-  }
-  return session.user as typeof session.user & { role?: string }
-}
-
-// Cada professor só altera ou apaga o que criou; o admin pode tudo.
-// Registos sem autor (biblioteca técnica e exemplos do programa CFP) só o admin altera.
-function canModify(existing: { createdById?: string | null }, user: { id: string; role?: string }) {
-  if (user.role === 'admin') return true
-  return Boolean(existing.createdById) && existing.createdById === user.id
+  const problem = sessionProblem(session?.user as Parameters<typeof sessionProblem>[0])
+  if (problem) throw new UserError(problem)
+  return session!.user as NonNullable<typeof session>['user'] & { role?: string }
 }
 
 const DENIED: Record<string, string> = {
   Exercise: 'Só podes alterar ou apagar os exercícios que criaste.',
   WorkoutSheet: 'Só podes alterar ou apagar as fichas que criaste.',
   ClassSummary: 'Só podes alterar ou apagar os sumários que criaste.',
-}
-
-// Um professor não pode fazer passar um exercício seu por um do programa do clube ou da biblioteca.
-function guardExerciseFields(values: Record<string, unknown>, user: { role?: string }) {
-  if (user.role === 'admin') return values
-  return { ...values, isCustom: true, source: null }
 }
 
 const listInput = z.object({
